@@ -1,0 +1,38 @@
+# STATUS
+
+Updated: 2026-11-24. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
+
+## Progress by version
+
+| Version | Tasks | Ticked | Gate |
+|---|---|---|---|
+| **V1** (December 2026) | 1 to 20 | 18 of 20 | **NOT PASSED: this is the version being worked on.** Open: 19 (owner's hand test), 20 (tag, waits for 19) |
+| V2 (January to March 2027) | 21 to 35 | 0 | not started |
+| V3 (April to August 2027) | 36 to 50 | 0 | not started |
+| V4 (September to November 2027) | 51 to 62 | 0 | not started |
+
+Working on **V1** only. Every task a build session can do is done. See [VERSIONS.md](VERSIONS.md) and [quality/EVIDENCE.md](quality/EVIDENCE.md).
+
+## What exists
+
+- The engine (`src/correlate`), the `correlate` command (`demo`, `run`, `check`, `example`, `packs`), the HTML report, the pack boundary.
+- The worked example on made-up data: 13 of 13 found-or-placebo checks on the demo seed; over 20 seeds, found and placebo checks 20 of 20, intervals 77 of 80 ([quality/seed-sweep.md](quality/seed-sweep.md)).
+- 42 tests in about 9 seconds; a break check that breaks the code in 5 places and sees a named test go red each time.
+- CI green on Python 3.9 and 3.12, plus the README quick start from a clean checkout.
+
+## Owner list for V1
+
+1. **Hand test** (task 19) with [MANUAL_TEST.md](MANUAL_TEST.md). About 30 minutes. Then tag `v0.1.0` (task 20).
+2. **Python 3.9 or not.** Dependabot's pull requests raise minimum versions that would drop 3.9, and a pytest advisory can only be fixed on 3.10 or newer. Keep 3.9 (leave those pull requests open) or move to 3.10.
+3. **A yes to install and run** `gitleaks` (H1) and an accessibility checker on the report (M1).
+4. **Name sweep** against the word list kept outside the repository (H4).
+5. **Agree** the checks set aside as not applying in [quality/EVIDENCE.md](quality/EVIDENCE.md) (no model, no accounts, no server).
+
+## Decisions taken without asking
+
+- **Python, not TypeScript.** The statistics libraries that matter here (statsmodels, scipy) are Python. Same choice as the Inbox analysis notebooks.
+- **No DoWhy dependency.** The three refutation tests DoWhy offers are written directly in `src/correlate/causal.py` (about 160 lines), so the package has four dependencies and no heavy install. The method is named in `docs/METHODS.md`.
+- **An entity is counted only after a full lookback window.** Without this, new customers look quiet only because they are new, and the example showed a placebo picking up a false effect from it.
+- **The example's discount goes mostly to basic-plan customers,** not to customers with few logins. With logins as the rule, the adjustment could not fully see it and the estimate came back at about -0.5 against a planted -0.7: an honest result, but a worked example should show the method working when its assumption is true. The login version is described in `KNOWN_ISSUES.md` as the hidden-trait issue.
+- **The demo exits non-zero only on a found or placebo failure,** not on an interval miss, because a correct 95% interval misses one time in twenty.
+- **CI uses Ubuntu 24.04,** because newer images no longer carry Python 3.9.

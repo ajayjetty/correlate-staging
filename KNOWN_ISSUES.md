@@ -17,4 +17,4 @@ Every open problem we know about, in plain words. A line leaves this file only w
 | No accessibility check of the report yet | The report has not been through an automated checker | Once | Owner's yes to install one |
 | A development tool has a known advisory | `pip-audit` reports PYSEC-2026-1845 in pytest 8.4.2. The fix (9.0.3) needs Python 3.10 or newer, and Correlate supports 3.9. pytest is used only to run the tests and does not ship | Development only | Run the tests on Python 3.10 or newer if this matters to you |
 | Dependabot asks to raise minimum versions | Its pull requests raise lower bounds (for example scipy to 1.15.3), which would drop Python 3.9. They are left open, not merged | Monthly | Owner to decide whether V1 keeps Python 3.9 |
-
+| No static type checker yet | The code has type hints but mypy or pyright is not run, so a wrong type is caught only by tests | Always, until added | A V2 task; contributions welcome |
