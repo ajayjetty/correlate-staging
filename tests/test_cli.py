@@ -53,3 +53,11 @@ def test_example_writes_data_and_truth(tmp_path):
 def test_packs_lists_none(capsys):
     assert main(["packs"]) == 0
     assert "No packs installed" in capsys.readouterr().out
+
+
+def test_a_folder_that_cannot_be_made_is_reported_in_words(tmp_path, capsys):
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    assert main(["example", str(blocker / "inside")]) == 2
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and "inside" in err

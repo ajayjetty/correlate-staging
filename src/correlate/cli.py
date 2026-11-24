@@ -127,6 +127,10 @@ def main(argv: list[str] | None = None) -> int:
     except StudyError as e:
         print(f"correlate: {e}", file=sys.stderr)
         return 2
+    except OSError as e:
+        # A folder that cannot be made or a file that cannot be written or read: say which and why, no trace.
+        print(f"correlate: {e.strerror or e}: {e.filename or ''}".rstrip(": "), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
