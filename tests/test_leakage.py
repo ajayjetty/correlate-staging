@@ -1,7 +1,7 @@
 """No feature may depend on anything recorded at or after its snapshot moment."""
 
 import dataclasses
-from datetime import date
+from datetime import timedelta
 
 import pandas as pd
 import pytest
@@ -20,30 +20,31 @@ def small(tmp_path_factory):
     return study, read_tables(study)
 
 
-def cut(tables: Tables, at: pd.Timestamp) -> Tables:
-    """Throw away every record from `at` on, as if the data had been exported that day."""
-    inv = tables.invoices[tables.invoices["due"] < at].copy()
-    inv.loc[inv["paid"] >= at, "paid"] = pd.NaT
-    return Tables(tables.entities[tables.entities["start"] < at], tables.events[tables.events["time"] < at], inv, tables.outcomes[tables.outcomes["time"] < at])
-
-
 def test_features_are_the_same_when_the_future_is_deleted(small):
+    """At each of several moments, delete every event and invoice from that moment on (as if exported that day)
+    and rebuild: the features at that moment must not change."""
     study, tables = small
     full = build_panel(study, tables, []).rows
-    at = pd.Timestamp("2024-06-01")
-    s = dataclasses.replace(study, snapshots=dataclasses.replace(study.snapshots, last=date(2024, 4, 15)), test_from=date(2024, 2, 20))
-    before = build_panel(s, cut(tables, at), []).rows
-    shared = full[full["at"].isin(before["at"])]
-    feats = [c for c in before.columns if c not in ("entity", "at", "label", "part")]
-    a = shared.sort_values(["at", "entity"]).reset_index(drop=True)[["entity", "at", *feats]]
-    b = before.sort_values(["at", "entity"]).reset_index(drop=True)[["entity", "at", *feats]]
-    assert len(b) > 500
-    pd.testing.assert_frame_equal(a, b)
+    feats = [c for c in full.columns if c not in ("entity", "at", "label", "part")]
+    for at in sorted(full["at"].unique())[2::6]:
+        at = pd.Timestamp(at)
+        inv = tables.invoices[tables.invoices["due"] < at].copy()
+        inv.loc[inv["paid"] >= at, "paid"] = pd.NaT
+        past = Tables(tables.entities, tables.events[tables.events["time"] < at], inv, tables.outcomes)
+        before = build_panel(study, past, []).rows
+        a = full[full["at"] == at].sort_values("entity").reset_index(drop=True)[["entity", *feats]]
+        b = before[before["at"] == at].sort_values("entity").reset_index(drop=True)[["entity", *feats]]
+        assert len(a) > 50
+        pd.testing.assert_frame_equal(a, b)
 
 
 def test_training_labels_never_reach_into_the_test_period(small):
     study, tables = small
-    rows = build_panel(study, tables, []).rows
+    # A split between two snapshot moments, so one moment's outcome window crosses it and must be dropped.
+    study = dataclasses.replace(study, test_from=study.test_from + timedelta(days=10))
+    panel = build_panel(study, tables, [])
+    rows = panel.rows
+    assert panel.dropped_gap == 1
     horizon = pd.Timedelta(days=study.snapshots.horizon_days)
     test_from = pd.Timestamp(study.test_from)
     assert (rows.loc[rows["part"] == "train", "at"] + horizon <= test_from).all()

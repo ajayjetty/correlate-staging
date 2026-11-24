@@ -27,6 +27,12 @@ jobs:
       - run: ruff check src tests scripts
       - run: ruff format --check src tests scripts
       - run: pytest -q
+      # No unused code ships.
+      - run: vulture src tests scripts --min-confidence 61
+        if: matrix.python == '3.12'
+      # Tests can fail: the code is broken on purpose in five places and a named test must go red each time.
+      - run: python scripts/break_check.py
+        if: matrix.python == '3.12'
   quickstart:
     # The README's quick start, word for word, from a clean checkout with no dev tools.
     runs-on: ubuntu-24.04

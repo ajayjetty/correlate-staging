@@ -28,14 +28,6 @@ import pandas as pd
 
 STEP = 30
 START = date(2023, 1, 1)
-PLANTED = {
-    "support_ticket_count": 0.35,
-    "late_invoices": 0.80,
-    "plan=basic": 0.50,
-    "discount_offer": -0.70,
-    "newsletter_open_count": 0.0,
-    "webinar_invite": 0.0,
-}
 
 
 def _sig(x):

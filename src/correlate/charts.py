@@ -64,9 +64,7 @@ def _axes(w, h, left, top, right, bottom, x_label, y_label):
     return out
 
 
-def scatter_line(
-    points: list[tuple[float, float]], diagonal_max: float, title: str, x_label: str, y_label: str, caption: str, connect: bool, sizes: list[int] | None = None
-) -> str:
+def scatter_line(points: list[tuple[float, float]], diagonal_max: float, title: str, x_label: str, y_label: str, caption: str, connect: bool) -> str:
     w, h, left, top, right, bottom = 420, 340, 56, 40, 20, 50
     m = diagonal_max
 
