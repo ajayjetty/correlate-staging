@@ -1,0 +1,61 @@
+"""One study, start to finish: read, cut into snapshots, measure links, score the later period, test causes."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import asdict
+from typing import Any
+
+from . import __version__, causal, packs, stats
+from .config import Study
+from .history import read_tables
+from .packs import Pack
+from .panel import build_panel, usable_features
+
+
+def run(study: Study, registry: dict[str, Pack] | None = None) -> dict[str, Any]:
+    tables = read_tables(study)
+    loaded = packs.load(study.packs, registry)
+    panel = build_panel(study, tables, loaded)
+    usable = usable_features(panel)
+    names = [f.name for f in usable]
+    rows = panel.rows
+    parts = {p: rows[rows["part"] == p] for p in ("train", "test")}
+    assoc = stats.associations(rows, names)
+    adj = stats.adjusted(rows, names)
+    for a in assoc:
+        a["adjusted"] = adj["terms"][a["feature"]]
+    pred = stats.prediction(rows, names, adj["coef"], study.seed)
+    causes = [causal.test_cause(rows, q, names, study.seed) for q in study.causes]
+    s = study.snapshots
+    return {
+        "correlate_version": __version__,
+        "study": study.name,
+        "outcome": study.outcome.label,
+        "setup": {
+            "snapshot_every_days": s.every_days,
+            "lookback_days": s.lookback_days,
+            "horizon_days": s.horizon_days,
+            "first_snapshot": str(s.first),
+            "last_snapshot": str(s.last),
+            "test_from": str(study.test_from),
+            "snapshots_dropped_at_the_split": panel.dropped_gap,
+            "outcome_repeats": study.outcome.repeats,
+            "packs": [p.name for p in loaded],
+        },
+        "counts": {
+            p: {
+                "rows": int(len(d)),
+                "entities": int(d["entity"].nunique()),
+                "snapshots": int(d["at"].nunique()),
+                "outcome_rate": float(d["label"].mean()),
+                "first": str(d["at"].min().date()),
+                "last": str(d["at"].max().date()),
+            }
+            for p, d in parts.items()
+        },
+        "features": [{**asdict(f), "usable": f in usable} for f in panel.features],
+        "associations": sorted(assoc, key=lambda a: -abs(math.log(a["train"]["odds_ratio_per_sd"])) if a["train"] else 0.0),
+        "prediction": pred,
+        "causes": causes,
+    }

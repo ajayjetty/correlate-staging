@@ -1,0 +1,299 @@
+"""The report: one HTML file with no scripts and no outside files, readable offline and safe to email.
+
+Words are chosen to match what was shown. "Moves with" and "link" for association. "Cause" appears only under a
+cause question, next to its assumptions and its tests.
+"""
+
+from __future__ import annotations
+
+from html import escape
+
+import numpy as np
+
+from . import charts
+
+CSS = """
+:root{--bg:#fbfaf7;--card:#ffffff;--ink:#1d1f23;--muted:#5b6170;--grid:#c9ccd3;--line:#e4e5e9;--series-a:#2f6db5;--series-b:#c4622d;
+--good:#1f7a4d;--warn:#a15c00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171b;--card:#1d2026;--ink:#eceef2;--muted:#a3a9b6;--grid:#4a4f5a;
+--line:#2c3039;--series-a:#7fb0ef;--series-b:#f0a070;--good:#6fd3a0;--warn:#f0b860;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#15171b;--card:#1d2026;--ink:#eceef2;--muted:#a3a9b6;--grid:#4a4f5a;--line:#2c3039;--series-a:#7fb0ef;
+--series-b:#f0a070;--good:#6fd3a0;--warn:#f0b860;--bad:#ff8a80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:32px 16px 64px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 8px}
+h3{font-size:16px;margin:24px 0 6px}.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.note{border-left:4px solid var(--warn);padding:8px 12px;background:var(--card)}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.tbl{overflow-x:auto}.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+figure{margin:16px 0}figure svg{width:100%;height:auto;max-width:720px;display:block}figcaption{color:var(--muted);font-size:13px;margin-top:4px}
+code{font-size:13px}ul{padding-left:20px}
+"""
+
+
+def _or(x: float) -> str:
+    return f"{x:.2f}"
+
+
+def _pct(x: float) -> str:
+    return f"{x * 100:.1f}%"
+
+
+def _verdict_class(v: str) -> str:
+    return {
+        "held up in the later period": "good",
+        "seen in training only": "warn",
+        "effect found, survived the tests": "good",
+        "no effect found": "",
+        "not tested for cause": "bad",
+    }.get(v, "")
+
+
+def _feature_meaning(results: dict) -> dict[str, str]:
+    return {f["name"]: f["meaning"] for f in results["features"]}
+
+
+def summary_lines(r: dict) -> list[str]:
+    out = []
+    held = [a for a in r["associations"] if a["verdict"] == "held up in the later period"]
+    for a in held:
+        t = a["train"]
+        word = "more" if t["odds_ratio_per_sd"] > 1 else "less"
+        subject = f"Being {a['feature']}" if "=" in a["feature"] else f"Higher {a['feature']}"
+        out.append(
+            f'{subject} moves with {word} chance of "{r["outcome"]}": odds {_or(t["odds_ratio_per_sd"])} times '
+            f"per typical difference ({_or(t['low'])} to {_or(t['high'])}). Seen in the earlier period and again in the later one. A link, not a cause."
+        )
+    if not held:
+        out.append("No feature had a link that showed up in the earlier period and held up in the later one.")
+    p = r["prediction"]
+    out.append(
+        f"Scored on the later period it never saw, the model ranks a random case that had the outcome above one that did not "
+        f"{_pct(p['auc'])} of the time (95% interval {_pct(p['auc_low'])} to {_pct(p['auc_high'])}; 50% is a coin toss)."
+    )
+    for c in r["causes"]:
+        if c["verdict"] == "effect found, survived the tests":
+            out.append(
+                f"Cause question on {c['treatment']}: an effect was found and survived the refutation tests, if the stated assumptions hold. "
+                f"Odds {_or(c['odds_ratio'])} times ({_or(c['or_low'])} to {_or(c['or_high'])})."
+            )
+        elif c["verdict"] == "no effect found":
+            out.append(f"Cause question on {c['treatment']}: no effect found; the interval includes no effect.")
+        else:
+            out.append(f"Cause question on {c['treatment']}: not tested for cause ({'; '.join(c['reasons'])}). Read it as a link only.")
+    return out
+
+
+def render(r: dict) -> str:
+    meaning = _feature_meaning(r)
+    s, c = r["setup"], r["counts"]
+    h = [
+        f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<title>Correlate report</title><style>{CSS}</style></head><body><main>"
+    ]
+    h.append(f"<h1>{escape(r['study'])}</h1><p class='muted'>Outcome: <b>{escape(r['outcome'])}</b>. Made by Correlate {escape(r['correlate_version'])}.</p>")
+    h.append(
+        "<p class='note'>Everything in this report is a link (things that move together) unless it sits under <b>Cause questions</b> "
+        "with the verdict <b>effect found, survived the tests</b>. Even then it holds only if the assumptions written there are true.</p>"
+    )
+    h.append("<h2>In short</h2><ul>" + "".join(f"<li>{escape(x)}</li>" for x in summary_lines(r)) + "</ul>")
+
+    h.append(
+        "<h2>How the records were cut</h2><div class='card'><p>At each snapshot moment, every entity with at least "
+        f"{s['lookback_days']} days of history{'' if s['outcome_repeats'] else ' that had not already had the outcome'} becomes one row. "
+        f"Its features use only records from the {s['lookback_days']} days before the moment. Its label says whether the outcome happened in the "
+        f"{s['horizon_days']} days after. Snapshots every {s['snapshot_every_days']} days.</p>"
+        f"<p>The earlier period trains; the later period tests. {s['snapshots_dropped_at_the_split']} snapshot(s) just before "
+        f"{escape(s['test_from'])} were left out, because their {s['horizon_days']}-day outcome window would reach into the test period.</p>"
+        "<div class='tbl'><table><tr><th>Period</th><th>Snapshots</th><th>From</th><th>To</th><th>Entities</th><th>Rows</th><th>Outcome rate</th></tr>"
+    )
+    for p, name in (("train", "earlier (training)"), ("test", "later (test)")):
+        x = c[p]
+        h.append(
+            f"<tr><td>{name}</td><td>{x['snapshots']}</td><td>{x['first']}</td><td>{x['last']}</td><td>{x['entities']}</td><td>{x['rows']}</td><td>{_pct(x['outcome_rate'])}</td></tr>"
+        )
+    h.append(
+        "</table></div><p class='muted'>One entity appears at many moments, so rows are not independent. Every interval in this report allows for that (standard errors clustered by entity).</p></div>"
+    )
+
+    rows = [
+        {
+            "label": a["feature"],
+            "train": (a["train"]["odds_ratio_per_sd"], a["train"]["low"], a["train"]["high"]) if a["train"] else None,
+            "test": (a["test"]["odds_ratio_per_sd"], a["test"]["low"], a["test"]["high"]) if a["test"] else None,
+        }
+        for a in r["associations"]
+    ]
+    h.append("<h2>What moves with the outcome</h2>")
+    h.append(
+        charts.forest(
+            rows,
+            f'Odds of "{r["outcome"]}", per typical difference in each feature',
+            "odds ratio per one standard deviation (1 = no link; log scale)",
+            "Each feature on its own. Dots are estimates, lines are 95% intervals. Blue is the earlier period, orange the later one. "
+            "A link that is real should show on the same side of 1 in both. These are links, not causes.",
+        )
+    )
+    h.append(
+        "<div class='tbl'><table><tr><th>Feature</th><th>What it is</th><th>Odds ratio, earlier</th><th>Odds ratio, later</th>"
+        "<th>False discovery adjusted p, earlier</th><th>With all others held fixed</th><th>Verdict</th></tr>"
+    )
+    for a in r["associations"]:
+        t, te, ad = a["train"], a["test"], a["adjusted"]
+
+        def fmt(d):
+            return f"{_or(d['odds_ratio_per_sd'])} ({_or(d['low'])} to {_or(d['high'])})" if d else "not varying"
+
+        h.append(
+            f"<tr><td><code>{escape(a['feature'])}</code></td><td>{escape(meaning.get(a['feature'], ''))}</td><td>{fmt(t)}</td><td>{fmt(te)}</td>"
+            f"<td>{a['q_train']:.3g}</td><td>{fmt(ad)}</td><td class='{_verdict_class(a['verdict'])}'>{escape(a['verdict'])}</td></tr>"
+        )
+    h.append(
+        "</table></div><p class='muted'>Many features are tested at once, so p-values are adjusted for that (Benjamini-Hochberg). "
+        "<b>Held up in the later period</b>: adjusted p below 0.05 in the earlier period, and p below 0.05 with the same direction in the later one. "
+        "<b>Seen in training only</b>: did not repeat, treat as unproven.</p>"
+    )
+    unusable = [f["name"] for f in r["features"] if not f["usable"]]
+    if unusable:
+        h.append(f"<p class='muted'>Left out because they never vary in the earlier period: {escape(', '.join(unusable))}.</p>")
+
+    p = r["prediction"]
+    h.append(
+        "<h2>How well the later period can be predicted</h2><div class='card'>"
+        f"<p>A model with every feature was fitted on the earlier period only, then scored on {p['test_rows']} later rows it never saw.</p><ul>"
+        f"<li>Ranking (area under the curve): <b>{_pct(p['auc'])}</b>, 95% interval {_pct(p['auc_low'])} to {_pct(p['auc_high'])}. 50% is a coin toss.</li>"
+        f"<li>Outcome rate: {_pct(p['train_rate'])} earlier, {_pct(p['test_rate'])} later.</li>"
+        f"<li>Average squared error of the predicted chance: {p['brier']:.4f}, against {p['brier_base_rate']:.4f} for guessing the earlier rate for everyone. Lower is better.</li></ul>"
+    )
+    if p["suspicious_features"]:
+        h.append(
+            f"<p class='bad'>Too good to be true: {escape(', '.join(p['suspicious_features']))} alone separates the outcome almost perfectly. "
+            "Check it is known before the snapshot and is not a record of the outcome itself.</p>"
+        )
+    h.append("</div>")
+    h.append(
+        charts.scatter_line(
+            p["roc"],
+            1.0,
+            "Cases caught against false alarms, later period",
+            "share of non-outcome rows flagged (false alarms)",
+            "share of outcome rows flagged (caught)",
+            "Each point is one cut-off on the predicted chance. The dashed line is a coin toss. Further above it is better.",
+            connect=True,
+        )
+    )
+    cal = p["calibration"]
+    m = max(max(x["predicted"] for x in cal), max(x["observed"] for x in cal)) * 1.1
+    h.append(
+        charts.scatter_line(
+            [(x["predicted"], x["observed"]) for x in cal],
+            m,
+            "Predicted chance against what happened, later period",
+            "predicted chance (average within a tenth of rows)",
+            "share that had the outcome",
+            "Rows are split into ten groups by predicted chance. On the dashed line, predictions match what happened.",
+            connect=False,
+        )
+    )
+
+    h.append("<h2>Cause questions</h2>")
+    if not r["causes"]:
+        h.append("<p>None were asked. To ask one, name a treatment, the confounders and the assumptions in the study file.</p>")
+    for q in r["causes"]:
+        h.append(
+            f"<div class='card'><h3>Did <code>{escape(q['treatment'])}</code> change \"{escape(r['outcome'])}\"?</h3>"
+            f"<p>Verdict: <span class='{_verdict_class(q['verdict'])}'>{escape(q['verdict'])}</span>"
+            + (f" ({escape('; '.join(q['reasons']))})" if q["reasons"] else "")
+            + "</p>"
+            "<p><b>This holds only if these assumptions are true</b> (written by whoever set up the study):</p><ul>"
+            + "".join(f"<li>{escape(a)}</li>" for a in q["assumptions"])
+            + "</ul>"
+            f"<p>Adjusted for: {escape(', '.join(q['confounders']) or 'nothing')}. Treated rows: {q['treated_rows']} of {q['rows']}.</p><ul>"
+            f"<li>Adjusted odds ratio: <b>{_or(q['odds_ratio'])}</b> (95% interval {_or(q['or_low'])} to {_or(q['or_high'])}).</li>"
+            f"<li>Change in the chance of the outcome, averaged over everyone: {q['risk_difference'] * 100:+.2f} points "
+            f"(by weighting instead: {q['risk_difference_ipw'] * 100:+.2f}).</li>"
+            f"<li>Plain comparison with no adjustment: {q['naive_risk_difference'] * 100:+.2f} points. If this differs from the adjusted figure, "
+            "the confounders matter.</li></ul>"
+            "<div class='tbl'><table><tr><th>Refutation test</th><th>What it does</th><th>Result (log-odds)</th><th>Passed</th></tr>"
+        )
+        for t in q["tests"]:
+            h.append(
+                f"<tr><td>{escape(t['name'])}</td><td>{escape(t['what'])}</td><td>{t['value']:+.3f}</td>"
+                f"<td class='{'good' if t['passed'] else 'bad'}'>{'yes' if t['passed'] else 'no'}</td></tr>"
+            )
+        h.append("</table></div>")
+        bars = [("adjusted estimate", q["log_odds"], q["low"], q["high"])] + [(t["name"], t["value"], None, None) for t in q["tests"]]
+        bars += [(f"without adjusting for {k}", v, None, None) for k, v in q["leave_one_confounder_out"].items()]
+        h.append(
+            charts.estimates(
+                bars,
+                f"Effect of {q['treatment']} on the log-odds of the outcome",
+                "change in log-odds (0 = no effect)",
+                "The top row is the estimate with its 95% interval. The placebo should sit near 0; the other two near the estimate. "
+                "The last rows show how much the estimate leans on each confounder.",
+            )
+        )
+        ov = q["overlap"]
+        h.append(
+            f"<p class='muted'>Overlap: {_pct(ov['share_outside_1_to_99_percent'])} of rows had a treatment chance below 1% or above 99% "
+            f"({'fine' if ov['ok'] else 'too many to compare fairly'}).</p></div>"
+        )
+
+    h.append(
+        "<h2>Limits</h2><ul>"
+        "<li>A link found here can come from a cause nobody recorded. Only the cause questions try to rule that out, and only for the confounders named.</li>"
+        "<li>Refutation tests can catch some mistakes. Passing them does not prove a cause.</li>"
+        "<li>The later period tests whether a pattern repeats in time. It does not test whether it will hold after a change in the business.</li>"
+        "<li>Features are counts and totals over a fixed window. Patterns that need finer timing are not looked for.</li></ul>"
+    )
+    h.append("</main></body></html>")
+    return "".join(h)
+
+
+def check_against_truth(r: dict, truth: dict) -> list[dict]:
+    """For made-up data only: did each planted effect come back, and did each placebo stay away.
+
+    kind "found": a planted effect is found when its adjusted estimate points the right way and its 95% interval
+    excludes zero. kind "covered": the 95% interval contains the planted value; by design this misses about one
+    time in twenty, so it is measured over many seeds (scripts/seed_sweep.py), not expected every time.
+    kind "placebo": nothing was planted, so it must not be reported as a link that held up in the later period.
+    """
+    out = []
+    by = {a["feature"]: a for a in r["associations"]}
+
+    def add(kind, check, found, passed):
+        out.append({"kind": kind, "check": check, "found": found, "passed": bool(passed)})
+
+    for name, planted in truth["associations"].items():
+        a = by[name]["adjusted"]
+        est = f"{a['log_odds_per_unit']:+.3f} ({a['low_per_unit']:+.3f} to {a['high_per_unit']:+.3f})"
+        right_way = (a["low_per_unit"] > 0) if planted > 0 else (a["high_per_unit"] < 0)
+        add("found", f"{name}: planted {planted:+.2f}, found in the right direction", est, right_way)
+        add("covered", f"{name}: 95% interval contains {planted:+.2f}", est, a["low_per_unit"] <= planted <= a["high_per_unit"])
+    placebos = [*truth["placebos"], *[n for n in by if n.startswith("region=")]]
+    for name in dict.fromkeys(placebos):
+        if name in by:
+            add("placebo", f"{name}: placebo, must not hold up", by[name]["verdict"], by[name]["verdict"] != "held up in the later period")
+    for name, direction in truth["proxy_of_hidden_trait"].items():
+        a = by[name]
+        want = "lower" if direction == "negative" else "higher"
+        add(
+            "found",
+            f"{name}: moves with a hidden trait, expected {want}",
+            f"{a['direction']}, {a['verdict']}",
+            a["verdict"] == "held up in the later period" and a["direction"] == want,
+        )
+    causes = {c["treatment"]: c for c in r["causes"]}
+    for name, planted in truth["causes"].items():
+        c = causes[name]
+        est = f"{c['log_odds']:+.3f} ({c['low']:+.3f} to {c['high']:+.3f}), {c['verdict']}"
+        if planted == 0:
+            add("placebo", f"cause {name}: placebo, no effect planted", est, c["verdict"] != "effect found, survived the tests")
+        else:
+            add(
+                "found",
+                f"cause {name}: planted {planted:+.2f}, effect found",
+                est,
+                c["verdict"] == "effect found, survived the tests" and np.sign(c["log_odds"]) == np.sign(planted),
+            )
+            add("covered", f"cause {name}: 95% interval contains {planted:+.2f}", est, c["low"] <= planted <= c["high"])
+    return out

@@ -1,0 +1,116 @@
+"""Read the tables once, check them, and hand out views that hold only what was known before a moment.
+
+This is the leakage guard. Every feature, built in or from a pack, is computed from a `View`, and a view is cut
+at the snapshot moment before any feature code sees it. Feature code cannot reach a later row because it is
+never given one.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import pandas as pd
+
+from .config import Study, StudyError
+
+
+@dataclass(frozen=True)
+class Tables:
+    entities: pd.DataFrame  # index: entity id. column "start", attribute columns
+    events: pd.DataFrame | None  # columns: id, time, kind
+    invoices: pd.DataFrame | None  # columns: id, due, paid (NaT when unpaid), amount
+    outcomes: pd.DataFrame  # columns: id, time
+
+
+def _read(path, cols: list[str], what: str) -> pd.DataFrame:
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise StudyError(f"{what} ({path.name}): column(s) not found: {', '.join(missing)}. Columns are: {', '.join(df.columns)}")
+    return df[cols].copy()
+
+
+def _times(series: pd.Series, what: str, allow_blank: bool = False) -> pd.Series:
+    blank = series.str.strip() == ""
+    if blank.any() and not allow_blank:
+        raise StudyError(f"{what}: {int(blank.sum())} row(s) have no date")
+    out = pd.to_datetime(series.where(~blank), errors="coerce")
+    bad = out.isna() & ~blank
+    if bad.any():
+        sample = series[bad].iloc[0]
+        raise StudyError(f"{what}: {int(bad.sum())} value(s) are not dates, for example {sample!r}")
+    return out
+
+
+def read_tables(study: Study) -> Tables:
+    e = study.entity
+    attrs = list(e.attributes)
+    ent = _read(e.file, [e.id, e.start, *attrs], "entity table")
+    if ent[e.id].duplicated().any():
+        raise StudyError(f"entity table: id {ent[e.id][ent[e.id].duplicated()].iloc[0]!r} appears more than once")
+    ent["start"] = _times(ent[e.start], f"entity table, column {e.start}")
+    for col, kind in e.attributes.items():
+        if kind == "number":
+            num = pd.to_numeric(ent[col].where(ent[col] != ""), errors="coerce")
+            if (num.isna() & (ent[col] != "")).any():
+                raise StudyError(f"entity table, column {col}: declared 'number' but holds text")
+            ent[col] = num
+    entities = ent.set_index(e.id)[["start", *attrs]]
+    known = set(entities.index)
+
+    def check_ids(df: pd.DataFrame, what: str) -> None:
+        stray = set(df["id"]) - known
+        if stray:
+            raise StudyError(f"{what}: {len(stray)} id(s) not in the entity table, for example {sorted(stray)[0]!r}")
+
+    events = None
+    if study.events:
+        ev = study.events
+        raw = _read(ev.file, [ev.id, ev.time, ev.kind], "event table")
+        events = pd.DataFrame({"id": raw[ev.id], "time": _times(raw[ev.time], f"event table, column {ev.time}"), "kind": raw[ev.kind]})
+        check_ids(events, "event table")
+
+    invoices = None
+    if study.invoices:
+        iv = study.invoices
+        raw = _read(iv.file, [iv.id, iv.due, iv.paid, iv.amount], "invoice table")
+        amount = pd.to_numeric(raw[iv.amount], errors="coerce")
+        if amount.isna().any():
+            raise StudyError(f"invoice table, column {iv.amount}: {int(amount.isna().sum())} value(s) are not numbers")
+        invoices = pd.DataFrame(
+            {
+                "id": raw[iv.id],
+                "due": _times(raw[iv.due], f"invoice table, column {iv.due}"),
+                "paid": _times(raw[iv.paid], f"invoice table, column {iv.paid}", allow_blank=True),
+                "amount": amount,
+            }
+        )
+        check_ids(invoices, "invoice table")
+
+    o = study.outcome
+    raw = _read(o.file, [o.id, o.time], "outcome table")
+    outcomes = pd.DataFrame({"id": raw[o.id], "time": _times(raw[o.time], f"outcome table, column {o.time}")})
+    check_ids(outcomes, "outcome table")
+    return Tables(entities, events, invoices, outcomes)
+
+
+@dataclass(frozen=True)
+class View:
+    """Everything known strictly before `at`. Feature code receives only this."""
+
+    at: pd.Timestamp
+    entities: pd.DataFrame  # only entities that had started before `at`
+    events: pd.DataFrame | None
+    invoices: pd.DataFrame | None  # `paid` is blanked when the payment happened at or after `at`
+
+
+def view_before(tables: Tables, at: pd.Timestamp) -> View:
+    ents = tables.entities[tables.entities["start"] < at]
+    events = None if tables.events is None else tables.events[tables.events["time"] < at]
+    invoices = None
+    if tables.invoices is not None:
+        inv = tables.invoices[tables.invoices["due"] < at].copy()
+        # A payment made later is not known yet: at `at`, that invoice is simply unpaid.
+        inv.loc[inv["paid"] >= at, "paid"] = pd.NaT
+        invoices = inv
+    return View(at, ents, events, invoices)

@@ -1,0 +1,120 @@
+"""The command line. Run `correlate --help`."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__, example, packs
+from .config import StudyError, load_study
+from .history import read_tables
+from .panel import build_panel
+from .report import check_against_truth, render
+from .run import run
+
+
+def _write(results: dict, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(json.dumps(results, indent=2, default=str) + "\n", encoding="utf-8")
+    (out / "report.html").write_text(render(results), encoding="utf-8")
+    print(f"Report: {out / 'report.html'}")
+    print(f"Numbers: {out / 'results.json'}")
+
+
+def cmd_run(a) -> int:
+    study = load_study(a.study)
+    _write(run(study), Path(a.out))
+    return 0
+
+
+def cmd_check(a) -> int:
+    study = load_study(a.study)
+    tables = read_tables(study)
+    panel = build_panel(study, tables, packs.load(study.packs))
+    rows = panel.rows
+    print(f"Study: {study.name}")
+    print(f"Entities: {len(tables.entities)}  Snapshot moments: {len(panel.moments)}  Dropped at the split: {panel.dropped_gap}")
+    for part in ("train", "test"):
+        d = rows[rows["part"] == part]
+        print(
+            f"{part:5s}: {len(d)} rows, {d['entity'].nunique()} entities, outcome rate {d['label'].mean():.2%}, "
+            f"{d['at'].min().date()} to {d['at'].max().date()}"
+        )
+    print(f"Features ({len(panel.features)}): {', '.join(f.name for f in panel.features)}")
+    print("The study file and data are usable.")
+    return 0
+
+
+def cmd_example(a) -> int:
+    path = example.make(a.folder, customers=a.customers, seed=a.seed)
+    print(f"Made-up data and study file written: {path}")
+    print(f"Planted answers: {path.parent / 'truth.json'}")
+    return 0
+
+
+def cmd_demo(a) -> int:
+    folder = Path(a.out)
+    path = example.make(folder / "data", customers=a.customers, seed=a.seed)
+    print("Made-up subscription business written. Running the study. This takes under a minute on a laptop.")
+    results = run(load_study(path))
+    checks = check_against_truth(results, json.loads((path.parent / "truth.json").read_text()))
+    results["checks_against_planted_answers"] = checks
+    _write(results, folder)
+    print("\nChecks against what was planted:")
+    for c in checks:
+        print(f"  {'PASS' if c['passed'] else 'FAIL'}  {c['check']}: {c['found']}")
+    hard = [c for c in checks if c["kind"] != "covered"]
+    failed = sum(not c["passed"] for c in hard)
+    covered = [c for c in checks if c["kind"] == "covered"]
+    print(f"\n{len(hard) - failed} of {len(hard)} found-or-placebo checks passed.")
+    print(
+        f"{sum(c['passed'] for c in covered)} of {len(covered)} intervals contain the planted value. "
+        "A 95% interval misses about one time in twenty, so an occasional miss here is expected."
+    )
+    return 1 if failed else 0
+
+
+def cmd_packs(a) -> int:
+    found = packs.installed()
+    if not found:
+        print("No packs installed. Correlate works without them.")
+    for name, ep in sorted(found.items()):
+        print(f"{name}  ({ep.value})")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="correlate", description="Find what predicts an outcome in records over time, with honest statistics.")
+    ap.add_argument("--version", action="version", version=f"correlate {__version__}")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("demo", help="make the made-up example, run it, and check the planted answers come back")
+    p.add_argument("--out", default="correlate-demo", help="folder to write into (default: correlate-demo)")
+    p.add_argument("--customers", type=int, default=3000)
+    p.add_argument("--seed", type=int, default=11)
+    p.set_defaults(fn=cmd_demo)
+    p = sub.add_parser("run", help="run a study file and write report.html and results.json")
+    p.add_argument("study")
+    p.add_argument("--out", default="correlate-out", help="folder to write into (default: correlate-out)")
+    p.set_defaults(fn=cmd_run)
+    p = sub.add_parser("check", help="read a study file and its data, and show how it will be cut, without any statistics")
+    p.add_argument("study")
+    p.set_defaults(fn=cmd_check)
+    p = sub.add_parser("example", help="write the made-up example data and study file only")
+    p.add_argument("folder")
+    p.add_argument("--customers", type=int, default=3000)
+    p.add_argument("--seed", type=int, default=11)
+    p.set_defaults(fn=cmd_example)
+    p = sub.add_parser("packs", help="list installed analysis packs")
+    p.set_defaults(fn=cmd_packs)
+    a = ap.parse_args(argv)
+    try:
+        return a.fn(a)
+    except StudyError as e:
+        print(f"correlate: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

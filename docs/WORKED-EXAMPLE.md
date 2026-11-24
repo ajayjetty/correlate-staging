@@ -1,0 +1,43 @@
+# The worked example
+
+`correlate demo` builds a made-up subscription business (`src/correlate/example.py`), with effects planted on purpose, then runs the study and checks that the answers come back. Nothing in it is real.
+
+## What it holds
+
+3,000 made-up customers over about three years, steps of 30 days. Tables: `customers.csv` (plan, seats, region), `events.csv` (logins, support tickets, newsletter opens, discount offers, webinar invites), `invoices.csv` (monthly, some paid late) and `cancellations.csv`.
+
+## What was planted
+
+On the log-odds of cancelling in the next 30 days:
+
+| Planted | Size | Kind |
+|---|---|---|
+| Each support ticket in the last 90 days | +0.35 | cause in the made-up world, reported as a link |
+| Each invoice paid late in the last 90 days | +0.80 | cause in the made-up world, reported as a link |
+| Basic plan instead of pro | +0.50 | reported as a link |
+| A hidden "how much they use it" trait | -0.60 per unit | never shown to the engine |
+| A discount offer in the last 90 days | -0.70 | asked as a cause question |
+| Newsletter opens, webinar invites, seats, invoice totals, region | none | placebos |
+
+Two things are built in to catch an engine that is wrong in the usual ways:
+
+- **Logins cause nothing**, but they rise with the hidden trait, so they move with staying. The engine must report logins as a link that holds up, which is true, and must not call it a cause.
+- **Discounts go mostly to basic-plan customers**, who leave more. A plain comparison of offered and not offered understates the benefit. Adjusting for the plan recovers the planted -0.70.
+
+Not checked either way: tenure and days since the last event. Nothing was planted on them, but low-usage customers leave early, so long-staying customers are mostly high-usage ones. Tenure can then honestly move with staying. That is a real link in the data, made by who is left.
+
+## What counts as recovered
+
+`check_against_truth` in `src/correlate/report.py`:
+
+- **found**: the adjusted estimate points the planted way and its 95% interval excludes zero; for the cause question, the verdict is "effect found, survived the tests";
+- **placebo**: nothing planted, and the feature is not reported as a link that held up (for the webinar cause question: no effect found);
+- **covered**: the 95% interval contains the planted value. By design this misses about one time in twenty, so it is measured over many seeds, not demanded on each.
+
+## Over 20 seeds
+
+`python scripts/seed_sweep.py 1 20` runs the whole example on 20 differently made data sets. Result, kept in [quality/seed-sweep.md](../quality/seed-sweep.md): every found and placebo check passed 20 of 20 times; the intervals contained the planted value 77 of 80 times, close to the 95% a correct interval should give.
+
+## What this does and does not show
+
+It shows the engine is wired correctly: it recovers known answers and does not report effects that are not there, including when a confounder or a hidden trait is set up to mislead it. It does not show that it will find something in your records, or that your records meet the assumptions. Made-up data is cleaner than real data.
