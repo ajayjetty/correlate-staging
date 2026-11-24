@@ -9,7 +9,7 @@ git clone https://github.com/ajayjetty/correlate-staging.git /tmp/correlate-test
 ```
 
 ```bash
-cd /tmp/correlate-test && python3 -m venv .venv && .venv/bin/pip install -e .
+cd /tmp/correlate-test && python3 -m venv .venv && .venv/bin/pip install .
 ```
 
 ```bash

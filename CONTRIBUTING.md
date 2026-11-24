@@ -9,6 +9,12 @@ python3 -m venv .venv
 ```
 
 ```bash
+.venv/bin/pip install --upgrade pip
+```
+
+An editable install needs pip 21.3 or newer; the pip that comes with Python 3.9 on macOS is older.
+
+```bash
 .venv/bin/pip install -c requirements.lock -e ".[dev]"
 ```
 

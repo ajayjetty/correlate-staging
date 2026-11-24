@@ -28,7 +28,7 @@ python3 -m venv .venv
 ```
 
 ```bash
-.venv/bin/pip install -e .
+.venv/bin/pip install .
 ```
 
 ```bash
