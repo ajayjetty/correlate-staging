@@ -7,12 +7,20 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, example, packs
+from . import __version__, causal, example, packs, stats
 from .config import StudyError, load_study
 from .history import read_tables
-from .panel import build_panel
+from .panel import build_panel, usable_features
 from .report import check_against_truth, render
 from .run import run
+
+
+def _folder(path: str | Path) -> Path:
+    """Checked before any work, so a long run is never lost to a bad output folder."""
+    p = Path(path)
+    if p.exists() and not p.is_dir():
+        raise StudyError(f"{p} is a file, not a folder. Give a folder to write into")
+    return p
 
 
 def _write(results: dict, out: Path) -> None:
@@ -24,8 +32,9 @@ def _write(results: dict, out: Path) -> None:
 
 
 def cmd_run(a) -> int:
+    out = _folder(a.out)
     study = load_study(a.study)
-    _write(run(study), Path(a.out))
+    _write(run(study), out)
     return 0
 
 
@@ -34,6 +43,10 @@ def cmd_check(a) -> int:
     tables = read_tables(study)
     panel = build_panel(study, tables, packs.load(study.packs))
     rows = panel.rows
+    stats.check_enough(rows)
+    names = [f.name for f in usable_features(panel)]
+    for q in study.causes:
+        causal.check_question(q, names)
     print(f"Study: {study.name}")
     print(f"Entities: {len(tables.entities)}  Snapshot moments: {len(panel.moments)}  Dropped at the split: {panel.dropped_gap}")
     for part in ("train", "test"):
@@ -48,14 +61,14 @@ def cmd_check(a) -> int:
 
 
 def cmd_example(a) -> int:
-    path = example.make(a.folder, customers=a.customers, seed=a.seed)
+    path = example.make(_folder(a.folder), customers=a.customers, seed=a.seed)
     print(f"Made-up data and study file written: {path}")
     print(f"Planted answers: {path.parent / 'truth.json'}")
     return 0
 
 
 def cmd_demo(a) -> int:
-    folder = Path(a.out)
+    folder = _folder(a.out)
     path = example.make(folder / "data", customers=a.customers, seed=a.seed)
     print("Made-up subscription business written. Running the study. This takes under a minute on a laptop.")
     results = run(load_study(path))

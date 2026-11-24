@@ -58,10 +58,13 @@ def summary_lines(r: dict) -> list[str]:
     for a in held:
         t = a["train"]
         word = "more" if t["odds_ratio_per_sd"] > 1 else "less"
-        subject = f"Being {a['feature']}" if "=" in a["feature"] else f"Higher {a['feature']}"
+        if a["yes_no"]:
+            subject, unit = f"Having {a['feature']}", "those without it"
+        else:
+            subject, unit = f"Higher {a['feature']}", "per typical difference (one standard deviation)"
         out.append(
             f'{subject} moves with {word} chance of "{r["outcome"]}": odds {_or(t["odds_ratio_per_sd"])} times '
-            f"per typical difference ({_or(t['low'])} to {_or(t['high'])}). Seen in the earlier period and again in the later one. A link, not a cause."
+            f"{unit} ({_or(t['low'])} to {_or(t['high'])}). Seen in the earlier period and again in the later one. A link, not a cause."
         )
     if not held:
         out.append("No feature had a link that showed up in the earlier period and held up in the later one.")
@@ -127,9 +130,9 @@ def render(r: dict) -> str:
     h.append(
         charts.forest(
             rows,
-            f'Odds of "{r["outcome"]}", per typical difference in each feature',
-            "odds ratio per one standard deviation (1 = no link; log scale)",
-            "Each feature on its own. Dots are estimates, lines are 95% intervals. Blue is the earlier period, orange the later one. "
+            f'Odds of "{r["outcome"]}", by feature',
+            "odds ratio: yes against no, or per one standard deviation for a number (1 = no link; log scale)",
+            "Each feature on its own. For a yes/no feature (such as a category level) the ratio compares yes with no; for a number it is per one standard deviation. Dots are estimates, lines are 95% intervals. Blue is the earlier period, orange the later one. "
             "A link that is real should show on the same side of 1 in both. These are links, not causes.",
         )
     )
@@ -207,28 +210,28 @@ def render(r: dict) -> str:
             "<p><b>This holds only if these assumptions are true</b> (written by whoever set up the study):</p><ul>"
             + "".join(f"<li>{escape(a)}</li>" for a in q["assumptions"])
             + "</ul>"
-            f"<p>Adjusted for: {escape(', '.join(q['confounders']) or 'nothing')}. Treated rows: {q['treated_rows']} of {q['rows']}.</p><ul>"
+            f"<p>Adjusted for: {escape(', '.join(q['confounders']) or 'nothing')}. Treated means <code>{escape(q['treatment'])}</code> above zero in the lookback window: the estimate compares any of it against none. Treated rows: {q['treated_rows']} of {q['rows']}.</p><ul>"
             f"<li>Adjusted odds ratio: <b>{_or(q['odds_ratio'])}</b> (95% interval {_or(q['or_low'])} to {_or(q['or_high'])}).</li>"
             f"<li>Change in the chance of the outcome, averaged over everyone: {q['risk_difference'] * 100:+.2f} points "
             f"(by weighting instead: {q['risk_difference_ipw'] * 100:+.2f}).</li>"
             f"<li>Plain comparison with no adjustment: {q['naive_risk_difference'] * 100:+.2f} points. If this differs from the adjusted figure, "
             "the confounders matter.</li></ul>"
-            "<div class='tbl'><table><tr><th>Refutation test</th><th>What it does</th><th>Result (log-odds)</th><th>Passed</th></tr>"
+            "<div class='tbl'><table><tr><th>Refutation test</th><th>What it does</th><th>Result</th><th>Passed</th></tr>"
         )
         for t in q["tests"]:
             h.append(
-                f"<tr><td>{escape(t['name'])}</td><td>{escape(t['what'])}</td><td>{t['value']:+.3f}</td>"
+                f"<tr><td>{escape(t['name'])}</td><td>{escape(t['what'])}</td><td>{escape(t['result'])}</td>"
                 f"<td class='{'good' if t['passed'] else 'bad'}'>{'yes' if t['passed'] else 'no'}</td></tr>"
             )
         h.append("</table></div>")
-        bars = [("adjusted estimate", q["log_odds"], q["low"], q["high"])] + [(t["name"], t["value"], None, None) for t in q["tests"]]
+        bars = [("adjusted estimate", q["log_odds"], q["low"], q["high"])] + [(f"{t['name']} (average of runs)", t["estimate"], None, None) for t in q["tests"]]
         bars += [(f"without adjusting for {k}", v, None, None) for k, v in q["leave_one_confounder_out"].items()]
         h.append(
             charts.estimates(
                 bars,
                 f"Effect of {q['treatment']} on the log-odds of the outcome",
                 "change in log-odds (0 = no effect)",
-                "The top row is the estimate with its 95% interval. The placebo should sit near 0; the other two near the estimate. "
+                "The top row is the estimate with its 95% interval. Below it, the average of each test's runs: the placebo should sit near 0, the other two near the estimate. Pass or fail is judged run by run, in the table above. "
                 "The last rows show how much the estimate leans on each confounder.",
             )
         )

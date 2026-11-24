@@ -17,6 +17,21 @@ from scipy import stats as sps
 from .config import StudyError
 
 Z95 = float(sps.norm.ppf(0.975))
+MIN_OUTCOMES = 10  # fewest outcome rows each period needs before anything is fitted; stated in docs/METHODS.md
+
+
+def is_yes_no(x: pd.Series) -> bool:
+    return bool(set(np.unique(x.to_numpy())) <= {0.0, 1.0})
+
+
+def check_enough(rows: pd.DataFrame) -> None:
+    for part, name in (("train", "earlier (training)"), ("test", "later (test)")):
+        n = int(rows.loc[rows["part"] == part, "label"].sum())
+        if n < MIN_OUTCOMES:
+            raise StudyError(
+                f"the {name} period has {n} outcome row(s); at least {MIN_OUTCOMES} are needed to estimate anything. "
+                "Use a longer period, a longer horizon or more entities"
+            )
 
 
 @dataclass(frozen=True)
@@ -80,7 +95,9 @@ def associations(rows: pd.DataFrame, names: list[str], alpha: float = 0.05) -> l
     train, test = rows[rows["part"] == "train"], rows[rows["part"] == "test"]
     out = []
     for name in names:
-        sd = float(train[name].std())
+        # A yes/no feature is compared yes against no; a number is compared per standard deviation.
+        yes_no = is_yes_no(rows[name])
+        sd = 1.0 if yes_no else float(train[name].std())
         res = {}
         for part, df in (("train", train), ("test", test)):
             if df[name].std() == 0:
@@ -89,7 +106,7 @@ def associations(rows: pd.DataFrame, names: list[str], alpha: float = 0.05) -> l
             f = logit(df["label"].to_numpy(), (df[[name]] / sd), df["entity"].to_numpy())
             b, s = float(f.coef[name]), float(f.se[name])
             res[part] = {"odds_ratio_per_sd": float(np.exp(b)), "low": float(np.exp(b - Z95 * s)), "high": float(np.exp(b + Z95 * s)), "p": float(f.p[name])}
-        out.append({"feature": name, "sd": sd, "train": res["train"], "test": res["test"]})
+        out.append({"feature": name, "sd": sd, "yes_no": yes_no, "train": res["train"], "test": res["test"]})
     q = bh([a["train"]["p"] if a["train"] else 1.0 for a in out])
     for a, qv in zip(out, q):
         a["q_train"] = float(qv)
@@ -104,7 +121,7 @@ def associations(rows: pd.DataFrame, names: list[str], alpha: float = 0.05) -> l
 def adjusted(rows: pd.DataFrame, names: list[str]) -> dict:
     """All features together on training rows: each one's link with the others held fixed."""
     train = rows[rows["part"] == "train"]
-    sds = train[names].std()
+    sds = pd.Series({n: 1.0 if is_yes_no(rows[n]) else float(train[n].std()) for n in names})
     f = logit(train["label"].to_numpy(), train[names], train["entity"].to_numpy())
     out = {}
     for n in names:

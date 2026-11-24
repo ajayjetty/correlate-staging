@@ -9,7 +9,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-import numpy as np
 import pandas as pd
 
 from .history import View
@@ -90,7 +89,8 @@ def invoice_features(view: View, lookback: pd.Timedelta) -> pd.DataFrame:
         return out
     inv = view.invoices[view.invoices["due"] >= view.at - lookback]
     # Late is knowable at the due date: not paid by then. `paid` after `view.at` is already blanked by the view.
-    late = inv["paid"].isna() | (inv["paid"] > inv["due"])
+    # Compared by calendar day: paid on the due day is on time, whatever the time of day.
+    late = inv["paid"].isna() | (inv["paid"].dt.normalize() > inv["due"].dt.normalize())
     out["late_invoices"] = late.groupby(inv["id"]).sum().reindex(out.index).fillna(0).astype(float)
     out["invoiced_amount"] = inv.groupby("id")["amount"].sum().reindex(out.index).fillna(0).astype(float)
     return out
@@ -119,4 +119,4 @@ def built_in(
             FeatureInfo("invoiced_amount", f"total of invoices due in the {days} days before the snapshot", "built-in"),
         ]
     frame = pd.concat(parts, axis=1)
-    return frame.replace([np.inf, -np.inf], np.nan), info
+    return frame, info

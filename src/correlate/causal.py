@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy import stats as sps
 
 from .config import CauseQuestion, StudyError
 from .stats import Z95, logit, predict
@@ -68,10 +69,14 @@ def _ipw(df: pd.DataFrame, t: str, conf: list[str]) -> tuple[float, dict]:
     return rd, overlap
 
 
-def test_cause(rows: pd.DataFrame, q: CauseQuestion, feature_names: list[str], seed: int, sims: int = 20) -> dict:
+def check_question(q: CauseQuestion, feature_names: list[str]) -> None:
     for name in (q.treatment, *q.confounders):
         if name not in feature_names:
-            raise StudyError(f"cause question: '{name}' is not a feature. Features are: {', '.join(feature_names)}")
+            raise StudyError(f"cause question: '{name}' is not a usable feature. Usable features are: {', '.join(feature_names)}")
+
+
+def test_cause(rows: pd.DataFrame, q: CauseQuestion, feature_names: list[str], seed: int, sims: int = 20) -> dict:
+    check_question(q, feature_names)
     t = "__treated"
     df = rows[["entity", "label", q.treatment, *q.confounders]].copy()
     df[t] = (df[q.treatment] > 0).astype(float)
@@ -89,7 +94,8 @@ def test_cause(rows: pd.DataFrame, q: CauseQuestion, feature_names: list[str], s
     for _ in range(sims):
         d = df.copy()
         d[t] = rng.permutation(d[t].to_numpy())
-        placebo.append(_fit(d, t, conf)[0])
+        b, s, _c = _fit(d, t, conf)
+        placebo.append((b, s))
     random_cause = []
     for _ in range(sims // 2):
         d = df.copy()
@@ -102,24 +108,38 @@ def test_cause(rows: pd.DataFrame, q: CauseQuestion, feature_names: list[str], s
         subset.append(_fit(df[df["entity"].isin(keep)], t, conf)[0])
     leave_out = {c: _fit(df, t, [x for x in conf if x != c])[0] for c in conf}
 
+    # Each test judges every run, not an average of runs: an average of 20 runs is far steadier than one run and
+    # would almost never fail.
+    placebo_out = sum(abs(b) > Z95 * s for b, s in placebo)
+    # A correct placebo still excludes zero in 5% of runs by chance. The limit is the count that chance alone stays
+    # at or under 99% of the time (4 of 20).
+    placebo_limit = int(sps.binom.ppf(0.99, sims, 0.05))
+    cause_move = max(abs(v - est) for v in random_cause)
+    subset_move = float(np.quantile([abs(v - est) for v in subset], 0.9))
+    # An 80 percent sample's estimate differs from the full one by about half a standard error (sqrt(1/0.8 - 1)).
+    # The limit is three times that spread, so a sound estimate fails only by a very rare chance.
+    subset_limit = 1.5 * se
     tests = [
         {
             "name": "placebo treatment",
-            "what": "the treatment is shuffled at random across rows; the estimate should fall to about zero",
-            "value": float(np.mean(placebo)),
-            "passed": bool(abs(np.mean(placebo)) < Z95 * se),
+            "what": f"the treatment is shuffled at random across rows, {sims} times; at most {placebo_limit} shuffled estimates may have an interval that excludes zero (chance alone stays within that 99% of the time)",
+            "result": f"{placebo_out} of {sims} excluded zero",
+            "estimate": float(np.mean([b for b, _ in placebo])),
+            "passed": bool(placebo_out <= placebo_limit),
         },
         {
             "name": "random extra confounder",
-            "what": "a column of random noise is added as a confounder; the estimate should barely move",
-            "value": float(np.mean(random_cause)),
-            "passed": bool(max(abs(v - est) for v in random_cause) < 0.5 * se),
+            "what": f"a column of random noise is added as a confounder, {sims // 2} times; no estimate may move by more than half a standard error",
+            "result": f"largest move {cause_move:.3f}, limit {0.5 * se:.3f}",
+            "estimate": float(np.mean(random_cause)),
+            "passed": bool(cause_move < 0.5 * se),
         },
         {
             "name": "80 percent of entities",
-            "what": "the estimate is redone on random 80 percent samples of entities; it should stay close",
-            "value": float(np.mean(subset)),
-            "passed": bool(abs(np.mean(subset) - est) < se),
+            "what": f"the estimate is redone on random 80 percent samples of entities, {sims} times; nine in ten must stay within 1.5 standard errors (three times the spread such samples have by chance)",
+            "result": f"nine in ten moved at most {subset_move:.3f}, limit {subset_limit:.3f}",
+            "estimate": float(np.mean(subset)),
+            "passed": bool(subset_move < subset_limit),
         },
     ]
     low, high = est - Z95 * se, est + Z95 * se

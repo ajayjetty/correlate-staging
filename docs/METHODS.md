@@ -8,13 +8,21 @@ Records over time are turned into rows. At each snapshot moment `t` (every `ever
 - Its **features** are computed from a view of the data that holds only records from before `t` (`src/correlate/history.py`, `view_before`). Invoices due after `t` are not in it; a payment made at or after `t` is blanked, so that invoice looks unpaid, as it did on that day.
 - Its **label** is 1 if the outcome happened in `[t, t + horizon_days)`.
 
+## Minimum data
+
+Each period needs at least 10 rows where the outcome happened, or the run stops and says how many there were. Below that, no estimate means anything.
+
+## What "the end of the data" means
+
+The last snapshot plus its horizon must not pass the latest date on which something is recorded as having happened: an event, an outcome or a payment. Due dates and start dates are not counted, because an open invoice can be due next month.
+
 ## 2. The time split
 
 Snapshots at or after `test_from` are the test period. Training snapshots are those whose whole label window ends on or before `test_from`. Snapshots in between are dropped and counted in the report. Nothing about the test period is used to fit anything.
 
 ## 3. What moves with the outcome (association)
 
-For each feature, a logistic regression of the label on that feature alone, in the training period, then again in the test period. Results are odds ratios per one standard deviation of the feature (measured in the training period), with 95% intervals.
+For each feature, a logistic regression of the label on that feature alone, in the training period, then again in the test period. Results are odds ratios with 95% intervals: for a yes/no feature (such as one level of a category), yes against no; for a number, per one standard deviation measured in the training period.
 
 One entity appears at many snapshots, so rows are not independent. Standard errors are clustered by entity (statsmodels `cov_type="cluster"`).
 
@@ -39,9 +47,11 @@ Only questions written in the study file are tested. Each names a treatment (a f
 - **Second estimator.** Inverse probability weighting with a propensity model on the same confounders. Its direction must agree.
 - **Overlap.** If more than 5% of rows have a treatment chance below 1% or above 99%, treated and untreated rows cannot be compared fairly, and the question fails.
 - **Refutation tests**, after the approach of the DoWhy library:
-  - placebo treatment: the treatment is shuffled across rows 20 times; the mean estimate must be within 1.96 standard errors of zero;
+  - placebo treatment: the treatment is shuffled across rows 20 times; at most 4 of the 20 shuffled estimates may have a 95% interval that excludes zero. A correct placebo excludes zero 5% of the time by chance, and 4 of 20 is the count chance alone stays at or under 99% of the time;
   - random extra confounder: a column of noise is added 10 times; no estimate may move by more than half a standard error;
-  - 80 percent of entities: the estimate is redone on 20 random samples of 80% of entities; their mean must be within one standard error.
+  - 80 percent of entities: the estimate is redone on 20 random samples of 80% of entities; nine in ten must stay within 1.5 standard errors of the estimate. An 80% sample differs from the full data by about half a standard error by chance, so the limit is three times that. An estimate carried by one entity fails this.
+
+Each test judges its runs one by one. An average of 20 runs is far steadier than a single run, so a rule on the average could almost never fail.
 - **Leave one confounder out.** Shown, not tested: how much the estimate leans on each confounder.
 - **The plain comparison** (no adjustment) is shown beside it.
 
@@ -54,4 +64,4 @@ Even the first verdict holds only if the written assumptions are true. The tests
 
 ## Thresholds
 
-Every threshold above (0.05, 1.96, ten bins, 5% overlap, 20 simulations, 200 bootstrap samples) is a fixed, stated choice in the code, not tuned to the example. They are conventional values; changing one is a change to the code and its tests.
+Every threshold above (0.05, 1.96, ten bins, 5% overlap, 20 simulations, 4 of 20, nine in ten within 1.5 standard errors, 200 bootstrap samples, and at least 10 outcome rows in each period) is a fixed, stated choice in the code, not tuned to the example. They are conventional values; changing one is a change to the code and its tests.

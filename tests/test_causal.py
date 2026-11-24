@@ -38,5 +38,5 @@ def test_leaving_out_the_confounder_is_visible():
 
 
 def test_an_unknown_feature_is_refused():
-    with pytest.raises(StudyError, match="not a feature"):
+    with pytest.raises(StudyError, match="not a usable feature"):
         run_cause(frame(0.0), CauseQuestion("nope", (), ("x",)), ["t", "z"], seed=1)

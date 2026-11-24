@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from importlib.metadata import entry_points
 
+import numpy as np
 import pandas as pd
 
 from .config import StudyError
@@ -64,11 +65,15 @@ def check_output(pack: Pack, builder: FeatureBuilder, frame: pd.DataFrame, index
     where = f"pack '{pack.name}', builder '{builder.name}'"
     if not isinstance(frame, pd.DataFrame):
         raise StudyError(f"{where}: must return a table")
-    if not frame.index.equals(index) and set(frame.index) != set(index):
-        raise StudyError(f"{where}: must return one row per entity in the view")
+    if frame.index.has_duplicates or len(frame) != len(index) or set(frame.index) != set(index):
+        raise StudyError(f"{where}: must return exactly one row per entity in the view")
+    if frame.columns.has_duplicates:
+        raise StudyError(f"{where}: returns the same column name twice")
     for col in frame.columns:
         if not str(col).startswith(f"{pack.name}."):
             raise StudyError(f"{where}: column '{col}' must start with '{pack.name}.'")
         if not pd.api.types.is_numeric_dtype(frame[col]):
             raise StudyError(f"{where}: column '{col}' must hold numbers")
+        if np.isinf(frame[col].to_numpy(dtype=float)).any():
+            raise StudyError(f"{where}: column '{col}' holds an infinite value")
     return frame.reindex(index).astype(float)

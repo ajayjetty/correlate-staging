@@ -79,7 +79,7 @@ What is **not** proven yet is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Above all: 
 
 ## How to read a report
 
-- **What moves with the outcome.** Each feature on its own, as an odds ratio per typical difference, in the earlier period and again in the later one. A link "held up" only if it shows in both, after adjusting for testing many features at once.
+- **What moves with the outcome.** Each feature on its own, as an odds ratio (yes against no for a yes/no feature, per standard deviation for a number), in the earlier period and again in the later one. A link "held up" only if it shows in both, after adjusting for testing many features at once.
 - **How well it predicts.** A model fitted on the earlier period, scored on the later one.
 - **Cause questions.** Only the questions you asked, each with its assumptions, an adjusted estimate, a second estimator, and three refutation tests. Passing them does not prove a cause; failing them means the estimate is not to be trusted as one.
 

@@ -23,7 +23,12 @@ class Tables:
 
 
 def _read(path, cols: list[str], what: str) -> pd.DataFrame:
-    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    try:
+        df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    except pd.errors.EmptyDataError as e:
+        raise StudyError(f"{what} ({path.name}): the file is empty") from e
+    except UnicodeDecodeError as e:
+        raise StudyError(f"{what} ({path.name}): the file is not UTF-8 text") from e
     missing = [c for c in cols if c not in df.columns]
     if missing:
         raise StudyError(f"{what} ({path.name}): column(s) not found: {', '.join(missing)}. Columns are: {', '.join(df.columns)}")
@@ -34,11 +39,13 @@ def _times(series: pd.Series, what: str, allow_blank: bool = False) -> pd.Series
     blank = series.str.strip() == ""
     if blank.any() and not allow_blank:
         raise StudyError(f"{what}: {int(blank.sum())} row(s) have no date")
-    out = pd.to_datetime(series.where(~blank), errors="coerce")
+    # One fixed convention: ISO 8601 (YYYY-MM-DD, with or without a time). A time zone is converted to UTC and then
+    # dropped, so every column compares on the same clock. Day-first or month-first dates are refused, never guessed.
+    out = pd.to_datetime(series.where(~blank), format="ISO8601", errors="coerce", utc=True).dt.tz_convert(None)
     bad = out.isna() & ~blank
     if bad.any():
         sample = series[bad].iloc[0]
-        raise StudyError(f"{what}: {int(bad.sum())} value(s) are not dates, for example {sample!r}")
+        raise StudyError(f"{what}: {int(bad.sum())} value(s) are not dates in the form YYYY-MM-DD, for example {sample!r}")
     return out
 
 
@@ -91,6 +98,10 @@ def read_tables(study: Study) -> Tables:
     raw = _read(o.file, [o.id, o.time], "outcome table")
     outcomes = pd.DataFrame({"id": raw[o.id], "time": _times(raw[o.time], f"outcome table, column {o.time}")})
     check_ids(outcomes, "outcome table")
+    early = outcomes["time"] < entities["start"].reindex(outcomes["id"]).to_numpy()
+    if early.any():
+        row = outcomes[early].iloc[0]
+        raise StudyError(f"outcome table: {int(early.sum())} outcome(s) are dated before the entity started, for example {row['id']!r} on {row['time'].date()}")
     return Tables(entities, events, invoices, outcomes)
 
 

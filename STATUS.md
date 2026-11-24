@@ -17,8 +17,22 @@ Working on **V1** only. Every task a build session can do is done. See [VERSIONS
 
 - The engine (`src/correlate`), the `correlate` command (`demo`, `run`, `check`, `example`, `packs`), the HTML report, the pack boundary.
 - The worked example on made-up data: 13 of 13 found-or-placebo checks on the demo seed; over 20 seeds, found and placebo checks 20 of 20, intervals 77 of 80 ([quality/seed-sweep.md](quality/seed-sweep.md)).
-- 42 tests in about 9 seconds; a break check that breaks the code in 5 places and sees a named test go red each time.
+- 69 tests in about 10 seconds; a break check that breaks the code in 10 places and sees a named test go red each time.
 - CI green on Python 3.9 and 3.12, plus the README quick start from a clean checkout.
+
+## Adversarial review, 2026-11-24
+
+Seven independent reviewers (statistics, leakage, honest wording, messy input, docs, pack boundary, test quality) each reproduced what they reported. 27 findings, all fixed, each with a test in `tests/test_review_findings.py` or `tests/test_cli.py`. The ones that mattered most:
+
+- **A due date in the future hid unknown outcomes.** One open invoice due next month let snapshots run past the data, and their unknown labels were counted as "did not happen". The end of the data is now the latest event, outcome or payment, never a due or start date.
+- **Two refutation tests could hardly fail.** They compared the average of 20 runs with a one-run limit. Each run is now judged; the limits are derived and written in `docs/METHODS.md`. An estimate carried by one entity now fails.
+- **Yes/no features were reported per standard deviation** while worded as "being X". They are now yes against no.
+- **Raw Python errors** on time-zone dates, an empty file, a wrong JSON type, a duplicated pack row, or an output path that is a file. Each is now one plain sentence and exit code 2. Day-first dates are refused instead of read as month-first.
+- **Assumptions written as one string** were printed one letter at a time. They must now be a list.
+- **`check` said "usable"** for a study `run` would refuse (a cause question on a missing feature, too few outcomes). Both now refuse the same way.
+- **Tests that could not fail:** clustered errors, fitting on training rows only, the label window's last day. Each now has a test, and each is one of the 10 breaks.
+
+The stricter cause tests cost nothing on the worked example: see `quality/seed-sweep.md`.
 
 ## Owner list for V1
 

@@ -20,6 +20,9 @@ def run(study: Study, registry: dict[str, Pack] | None = None) -> dict[str, Any]
     usable = usable_features(panel)
     names = [f.name for f in usable]
     rows = panel.rows
+    stats.check_enough(rows)
+    for q in study.causes:
+        causal.check_question(q, names)
     parts = {p: rows[rows["part"] == p] for p in ("train", "test")}
     assoc = stats.associations(rows, names)
     adj = stats.adjusted(rows, names)

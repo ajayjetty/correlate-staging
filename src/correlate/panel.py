@@ -44,11 +44,13 @@ def snapshot_moments(study: Study) -> list[pd.Timestamp]:
 
 
 def last_known_date(tables: Tables) -> pd.Timestamp:
-    dates = [tables.entities["start"].max(), tables.outcomes["time"].max()]
+    """The latest date at which something is recorded as having happened: an event, an outcome or a payment.
+    Due dates and start dates are left out, because they can lie in the future (an open invoice due next month)."""
+    dates = [tables.outcomes["time"].max()]
     if tables.events is not None:
         dates.append(tables.events["time"].max())
     if tables.invoices is not None:
-        dates.append(tables.invoices["due"].max())
+        dates.append(tables.invoices["paid"].max())
     return max(d for d in dates if pd.notna(d))
 
 
@@ -88,6 +90,9 @@ def build_panel(study: Study, tables: Tables, packs: list[Pack]) -> Panel:
         for pack in packs:
             for b in pack.builders:
                 extra = check_output(pack, b, b.build(view, lookback), ids)
+                clash = sorted(set(extra.columns) & set(feats.columns))
+                if clash:
+                    raise StudyError(f"pack '{pack.name}', builder '{b.name}': column(s) {', '.join(clash)} already made by another builder")
                 feats = pd.concat([feats, extra], axis=1)
                 if info is None:
                     finfo += [FeatureInfo(c, b.describe, pack.name) for c in extra.columns]

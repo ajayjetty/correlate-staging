@@ -84,6 +84,18 @@ class Study:
     raw: dict[str, Any] = field(default_factory=dict, compare=False, repr=False)
 
 
+def _obj(value: Any, where: str) -> dict:
+    if not isinstance(value, dict):
+        raise StudyError(f"{where}: must be an object {{...}}, got {type(value).__name__}")
+    return value
+
+
+def _strings(value: Any, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
+        raise StudyError(f"{where}: must be a list of text values in [...]")
+    return tuple(value)
+
+
 def _need(obj: dict, key: str, where: str) -> Any:
     if key not in obj:
         raise StudyError(f"{where}: '{key}' is missing")
@@ -115,7 +127,7 @@ def load_study(path: str | Path) -> Study:
     if not path.is_file():
         raise StudyError(f"study file not found: {path}")
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as e:
         raise StudyError(f"{path.name} is not valid JSON: {e}") from e
     return parse_study(raw, path.parent)
@@ -129,8 +141,8 @@ def parse_study(raw: dict, folder: Path) -> Study:
     if unknown:
         raise StudyError(f"unknown field(s) in the study file: {', '.join(unknown)}")
 
-    e = _need(raw, "entity", "study")
-    attributes = e.get("attributes", {})
+    e = _obj(_need(raw, "entity", "study"), "entity")
+    attributes = _obj(e.get("attributes", {}), "entity.attributes")
     for col, kind in attributes.items():
         if kind not in ("number", "category"):
             raise StudyError(f"entity.attributes.{col}: must be 'number' or 'category', got {kind!r}")
@@ -138,13 +150,13 @@ def parse_study(raw: dict, folder: Path) -> Study:
 
     events = None
     if "events" in raw:
-        ev = raw["events"]
+        ev = _obj(raw["events"], "events")
         events = EventTable(
             _file(folder, _need(ev, "file", "events"), "events.file"), ev.get("id", entity.id), _need(ev, "time", "events"), _need(ev, "kind", "events")
         )
     invoices = None
     if "invoices" in raw:
-        iv = raw["invoices"]
+        iv = _obj(raw["invoices"], "invoices")
         invoices = InvoiceTable(
             _file(folder, _need(iv, "file", "invoices"), "invoices.file"),
             iv.get("id", entity.id),
@@ -153,7 +165,7 @@ def parse_study(raw: dict, folder: Path) -> Study:
             _need(iv, "amount", "invoices"),
         )
 
-    o = _need(raw, "outcome", "study")
+    o = _obj(_need(raw, "outcome", "study"), "outcome")
     repeats = o.get("repeats", False)
     if not isinstance(repeats, bool):
         raise StudyError("outcome.repeats: must be true or false")
@@ -165,7 +177,7 @@ def parse_study(raw: dict, folder: Path) -> Study:
         repeats,
     )
 
-    s = _need(raw, "snapshots", "study")
+    s = _obj(_need(raw, "snapshots", "study"), "snapshots")
     snaps = Snapshots(
         _date(_need(s, "first", "snapshots"), "snapshots.first"),
         _date(_need(s, "last", "snapshots"), "snapshots.last"),
@@ -176,19 +188,22 @@ def parse_study(raw: dict, folder: Path) -> Study:
     if snaps.last <= snaps.first:
         raise StudyError("snapshots.last must be after snapshots.first")
 
-    sp = _need(raw, "split", "study")
+    sp = _obj(_need(raw, "split", "study"), "split")
     test_from = _date(_need(sp, "test_from", "split"), "split.test_from")
     if not (snaps.first < test_from <= snaps.last):
         raise StudyError("split.test_from must fall after snapshots.first and on or before snapshots.last")
 
     causes = []
+    if not isinstance(raw.get("causes", []), list):
+        raise StudyError("causes: must be a list [...]")
     for i, c in enumerate(raw.get("causes", [])):
         where = f"causes[{i}]"
-        assumptions = tuple(_need(c, "assumptions", where))
+        c = _obj(c, where)
+        assumptions = _strings(_need(c, "assumptions", where), f"{where}.assumptions")
         if not assumptions:
             raise StudyError(f"{where}.assumptions: a cause question needs its assumptions written down")
-        causes.append(CauseQuestion(str(_need(c, "treatment", where)), tuple(_need(c, "confounders", where)), assumptions))
+        causes.append(CauseQuestion(str(_need(c, "treatment", where)), _strings(_need(c, "confounders", where), f"{where}.confounders"), assumptions))
 
-    packs = tuple(raw.get("packs", []))
+    packs = _strings(raw.get("packs", []), "packs")
     seed = _int(raw.get("seed", 7), "seed", 0)
     return Study(str(raw.get("name", folder.name)), folder, entity, events, invoices, outcome, snaps, test_from, tuple(causes), packs, seed, raw)
