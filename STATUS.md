@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 2026-11-24. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
+Updated: 2026-11-27. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
 
 ## Progress by version
 
@@ -34,9 +34,13 @@ Seven independent reviewers (statistics, leakage, honest wording, messy input, d
 
 The stricter cause tests cost nothing on the worked example: see `quality/seed-sweep.md`.
 
+## How to pick this up
+
+Everything is committed and pushed to `ajayjetty/correlate-staging` (private), after every step. Clone it, follow CONTRIBUTING.md, run `pytest`. CI must stay green. The next action is the owner's hand test; after a yes, tag `v0.1.0` (task 20). No task of V2 starts before that.
+
 ## Owner list for V1
 
-1. **Hand test** (task 19) with [MANUAL_TEST.md](MANUAL_TEST.md). About 30 minutes. Then tag `v0.1.0` (task 20).
+1. **Hand test** (task 19) with [HAND-TEST.md](HAND-TEST.md): 5 cases, about 15 minutes, each expected result checked from a fresh clone. The longer [MANUAL_TEST.md](MANUAL_TEST.md) is optional. Then tag `v0.1.0` (task 20).
 2. **Python 3.9 or not.** Dependabot's pull requests raise minimum versions that would drop 3.9, and a pytest advisory can only be fixed on 3.10 or newer. Keep 3.9 (leave those pull requests open) or move to 3.10.
 3. **A yes to install and run** `gitleaks` (H1) and an accessibility checker on the report (M1).
 4. **Name sweep** against the word list kept outside the repository (H4).
