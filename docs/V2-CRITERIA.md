@@ -23,3 +23,7 @@ Seeds 3001 to 3030, code frozen at this commit. Passes when: no crash; each plan
 ## Task 31, committed before the run (2026-11-30)
 
 Seeds 4001 to 4100, engine and example as at this commit. A measurement: every count is published whatever it is. Read as meeting its claim when: each planted interval covers at least 91 of 100; the webinar placebo is wrongly "effect found" in at most 9 of 100. (A true 95% rate falls outside one bound about 3% of the time; with five such checks, at least one miss by chance alone happens roughly one time in eight.) A crash is a failure and its seed is reported.
+
+## Task 21, committed before the run
+
+Survival curve with entities still active counted as not yet finished. Passes when: a hand-worked five-row case matches exactly; and on 200 made-up sets (seeds 7001 to 7200, 300 entities, constant monthly rate 0.05, follow-up cut at a random point between 5 and 30 months) the 95% interval at month 10 contains exp(-0.5) in 182 to 198 of 200.
