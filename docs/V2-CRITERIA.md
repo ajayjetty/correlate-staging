@@ -71,3 +71,5 @@ Seeds 15001 to 15030. Truth per data set: the generator's own formula on each ro
 ## Task 25, late payments, committed before any run
 
 A repeating outcome: an invoice not paid by its due date, dated the day after. Log-odds: -2.5, +0.4 per complaint and +0.6 per earlier late invoice in 90 days; chats are a placebo. No hidden trait. Seeds 16001 to 16100. Passes when: no crash; both effects found in at least 95 of 100; each interval contains its planted value in at least 91 of 100; chats not held up in at least 95 of 100. Coverage here also says whether the 93% appears with nothing hidden; whatever it shows is published.
+
+**Task 25 result, first run: passed.** Found 100 and 100 of 100; covered 95 (complaints) and 93 (late invoices); chats clean 100 of 100. Coverage 188 of 200 (94%, standard error about 1.5 points) with nothing hidden fits both 95% and 93%, so it does not settle the shortfall. `make` is library only: there is no command for it yet.
