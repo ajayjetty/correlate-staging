@@ -32,13 +32,13 @@ Seven independent reviewers (statistics, leakage, honest wording, messy input, d
 - **`check` said "usable"** for a study `run` would refuse (a cause question on a missing feature, too few outcomes). Both now refuse the same way.
 - **Tests that could not fail:** clustered errors, fitting on training rows only, the label window's last day. Each now has a test, and each is one of the 10 breaks.
 
-The stricter cause tests first rejected the real discount effect on seed 12. The 80 percent limit was then raised to 1.5 standard errors, and seeds 1 to 20 rerun. Those seeds are not independent evidence for it; see `quality/seed-sweep-fresh.md`.
+The stricter cause tests first rejected the real discount effect on seed 12. The 80 percent limit was then raised to 1.5 standard errors, and seeds 1 to 20 rerun. Those seeds are not independent evidence for it; see `docs/V2-CRITERIA.md`.
 
 ## Branch `v2` (2026-11-29)
 
 `main` is the hand-test build and has not changed since e204e70. The owner's desk asked for roadmap work before the V1 gate passed, so `VERSIONS.md` rule 1 is set aside on this branch only. The corrections to V1's claims are on `v2`; **`main` still carries the wrong ones** (D1 in the evidence, METHODS "not tuned", STATUS on the lookback rule).
 
-Done: tasks 22 (hazard model, library only, not in the report), 26, 28. Results against criteria written first: `docs/V2-CRITERIA.md`. Next: 21, 23, 24, 25, 27, 29, 30, 31, 33 (32 was met by the 10-break check, not yet ticked). In progress: 40 unused seeds, `quality/seed-sweep-fresh.md`.
+Done: tasks 22 (hazard model, library only, not in the report), 26, 28. Results against criteria written first: `docs/V2-CRITERIA.md`. Next: 21, 23, 24, 25, 27, 29, 30, 31, 33 (32 was met by the 10-break check, not yet ticked). In progress: 40 unused seeds, `docs/V2-CRITERIA.md`.
 
 ## How to pick this up
 

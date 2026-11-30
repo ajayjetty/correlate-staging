@@ -72,6 +72,28 @@ def make(folder: str | Path, customers: int = 3000, steps: int = 38, seed: int =
         active &= ~go
         live = np.where(active | ((start_day >= t0) & (start_day < t0 + STEP)))[0]
         rate = {"login": np.exp(2.5 + 0.5 * u), "support_ticket": np.full(n, 0.35), "newsletter_open": np.full(n, 1.0)}
+        # A customer who leaves this step is active until the day they leave. These events fall after the snapshot
+        # on this grid, but a snapshot between grid days must not be able to tell a leaver by a missing month.
+        gone = {c[0]: c[1] for c in churn[len(churn) - int(go.sum()) :]} if go.any() else {}
+        for i in np.where(go)[0]:
+            until = gone[ids[i]] - t0
+            for kind, lam in rate.items():
+                for d in rng.integers(0, until, size=rng.poisson(lam[i] * until / STEP)) if until > 0 else []:
+                    events.append((ids[i], int(t0 + d), kind))
+            for kind, chance in (("discount_offer", _sig(-3.0 + 1.6 * basic[i])), ("webinar_invite", 0.12)):
+                d = int(rng.integers(0, STEP))
+                if rng.random() < chance and d < until:
+                    events.append((ids[i], t0 + d, kind))
+            if until > 15:
+                slow = rng.random() < 0.12
+                invoices.append(
+                    (
+                        ids[i],
+                        t0 + 15,
+                        t0 + 15 + (int(rng.integers(5, 40)) if slow else -int(rng.integers(0, 5))),
+                        int(seats[i]) * 20 + int(rng.integers(0, 400)),
+                    )
+                )
         for kind, lam in rate.items():
             c = rng.poisson(lam[live])
             counts[kind][k, live] = c
@@ -91,7 +113,7 @@ def make(folder: str | Path, customers: int = 3000, steps: int = 38, seed: int =
         for i, lt in zip(on, is_late):
             due = t0 + 15
             paid = due + (int(rng.integers(5, 40)) if lt else -int(rng.integers(0, 5)))
-            invoices.append((ids[i], due, paid, int(seats[i]) * 20))
+            invoices.append((ids[i], due, paid, int(seats[i]) * 20 + int(rng.integers(0, 400))))
 
     def day(d):
         return (START + timedelta(days=int(d))).isoformat()

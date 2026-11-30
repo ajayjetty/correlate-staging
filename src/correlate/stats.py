@@ -41,9 +41,21 @@ class Fit:
     p: pd.Series
 
 
+def check_not_redundant(Xc: pd.DataFrame) -> None:
+    """Refuse columns that are an exact mix of others: their separate effects cannot be told apart."""
+    unit = Xc.to_numpy(dtype=float)
+    unit = unit / np.sqrt((unit**2).sum(axis=0)).clip(min=1e-300)
+    _, s, v = np.linalg.svd(unit, full_matrices=False)
+    if s[-1] < 1e-7 * s[0]:
+        names = [c for c, w in zip(Xc.columns, v[-1]) if abs(w) > 0.05 and c != "const"]
+        raise StudyError(f"these features carry exactly the same information, so their effects cannot be separated: {', '.join(names)}. Leave one out")
+
+
 def logit(y: np.ndarray, X: pd.DataFrame, groups: np.ndarray) -> Fit:
     """Logistic regression with an intercept and entity-clustered standard errors."""
-    Xc = sm.add_constant(X, has_constant="add")
+    sd = X.std().replace(0.0, 1.0)
+    Xc = sm.add_constant(X / sd, has_constant="add")
+    check_not_redundant(Xc)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
@@ -54,7 +66,8 @@ def logit(y: np.ndarray, X: pd.DataFrame, groups: np.ndarray) -> Fit:
             ) from e
     if not res.mle_retvals.get("converged", True):
         raise StudyError("the model did not settle on an answer. A feature may predict the outcome perfectly; check it is known before the snapshot")
-    return Fit(res.params, res.bse, res.pvalues)
+    back = pd.concat([pd.Series({"const": 1.0}), sd])[res.params.index]
+    return Fit(res.params / back, res.bse / back, res.pvalues)
 
 
 def bh(p: np.ndarray) -> np.ndarray:

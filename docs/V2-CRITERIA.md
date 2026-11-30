@@ -11,3 +11,9 @@ Committed before the code was run, so they cannot be fitted to results. If one f
 ## Results
 
 **Task 22, passed as written:** mean 0.5722, covered 36 of 40, placebo 2 of 40. The mean sat 3 standard errors under 0.6, so it was looked into afterwards (not part of the criterion): a directly coded Cox likelihood gave the same estimates to 1e-15; 200 other seeds (5001 to 5200) gave 0.5936 (standard error 0.0039), and 30 sets four times larger gave 0.6034 (0.0067). Read as a low draw. The hazard model is a library function; it is not yet in the report.
+
+## Example, second version: criteria committed before any sweep on it (2026-11-29)
+
+Why: the sweep of unused seeds 1001 to 1040 **crashed at seed 1019** (18 seeds finished, their tallies were lost with the crash). `invoiced_amount` was exactly 60 times `seats`, so two placebos were one. The first example also recorded no activity in a customer's leaving month, so snapshots between grid days could see the leaving coming (AUC 0.693 on the grid, 0.804 shifted 15 days).
+
+Seeds 3001 to 3030, code frozen at this commit. Passes when: no crash; each planted effect and the discount question "found" in at least 28 of 30; each interval contains its planted value in at least 26 of 30; each placebo not held up in at least 28 of 30; the webinar question not "effect found" in at least 27 of 30. And on the default seed, shifting every snapshot 15 days changes the AUC by less than 0.03.

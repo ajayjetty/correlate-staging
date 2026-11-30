@@ -64,3 +64,12 @@ def test_rate_chart_is_labelled_and_matches_the_rows(demo_study):
     assert [p["rate"] for p in r["rate_over_time"]] == list(rows.groupby("at")["label"].mean())
     fig = [f for f in render(r).split("<figure>") if "Outcome rate at each snapshot" in f][0]
     assert "snapshot moment" in fig and "share with the outcome" in fig and "<figcaption>" in fig
+
+
+def test_redundant_columns_are_named():
+    from correlate.stats import logit
+
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=500)
+    with pytest.raises(StudyError, match="a, b"):
+        logit((rng.random(500) < 0.4).astype(int), pd.DataFrame({"a": x, "b": 60 * x, "c": rng.normal(size=500)}), np.arange(500))
