@@ -50,7 +50,21 @@ Done: tasks 22 (hazard model, library only, not in the report), 26, 28; `entity.
 6. **Corrected example, 30 unused seeds:** passes its criteria, two exactly at the limit. Coverage 111 of 120 (92.5%). The webinar placebo was wrongly given "effect found" in 3 of 30: expect about one false cause in ten to twenty questions. Passing the refutation tests did not stop these.
 7. **Numbers affected by 4 and 5:** nothing is public. In the private repository, `main`'s example report, README, seed sweep (20 of 20, 77 of 80) and HAND-TEST figures come from the first example, on seeds also used while adjusting it. HAND-TEST matches `main` and stays right for `main` only; `v2`'s docs were regenerated on 2026-11-30 from the corrected example.
 
-Next: 21, 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
+Task 21 done (library only). Task 31 (100 unused seeds) running. Next: 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
+
+### Numbers on `main` that are affected (not changed there)
+
+| Where on `main` | Figure | Problem |
+|---|---|---|
+| `quality/seed-sweep.md`, STATUS, TASKS 12, KNOWN_ISSUES, WORKED-EXAMPLE, EVIDENCE D2 | 20 of 20; 77 of 80 | Seeds also used while adjusting checks, example and one limit; `seats` and `invoiced_amount` count as two placebos but are one |
+| README, MANUAL_TEST, HAND-TEST 1, TASKS 11, EVIDENCE C1 and L2 | 13 of 13; 4 of 4 | True of what `main` prints, but one set from that example, with the doubled placebo |
+| `docs/example-report.html` | every figure | First example; "all others held fixed" for `seats` and `invoiced_amount` is close to meaningless |
+| HAND-TEST 3 | 0.44; -2.65 | True of what `main` prints. The corrected example gives 0.50; -2.29 |
+| STATUS, METHODS, EVIDENCE D1 | text | "Cost nothing", "not tuned", "written before": wrong |
+| README "Planted effects are found" | claim | `main` crashes on at least one data set (seed 1019) |
+| Not affected | HAND-TEST 4 and 5 | Same text on both branches |
+
+The leaving-month leak itself does not enter `main`'s figures (all on the 30-day grid).
 
 ## How to pick this up
 

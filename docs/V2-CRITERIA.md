@@ -27,3 +27,5 @@ Seeds 4001 to 4100, engine and example as at this commit. A measurement: every c
 ## Task 21, committed before the run
 
 Survival curve with entities still active counted as not yet finished. Passes when: a hand-worked five-row case matches exactly; and on 200 made-up sets (seeds 7001 to 7200, 300 entities, constant monthly rate 0.05, follow-up cut at a random point between 5 and 30 months) the 95% interval at month 10 contains exp(-0.5) in 182 to 198 of 200.
+
+**Result, first run: passed.** 185 of 200 (92.5%); hand-worked case exact. Library function only, not in the report.

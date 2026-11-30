@@ -33,3 +33,24 @@ def hazard(rows: pd.DataFrame, names: list[str]) -> dict[str, dict[str, float]]:
             raise StudyError(f"hazard model: '{n}' could not be estimated")
         out[n] = {"log_hazard": float(b), "low": float(b - Z95 * s), "high": float(b + Z95 * s)}
     return out
+
+
+def survival_curve(duration: pd.Series, happened: pd.Series) -> pd.DataFrame:
+    """Kaplan-Meier: share still without the outcome after each time. Entities still active (happened = 0) count until
+    they were last seen. Columns: time, at_risk, share, low, high (95%, log-log, so it stays between 0 and 1).
+    One row per entity: every entity must have been watched from its own start."""
+    if len(duration) == 0 or not (duration > 0).all() or not happened.isin([0, 1]).all():
+        raise StudyError("survival curve: needs durations above zero and 0/1 for whether the outcome happened")
+    d = pd.DataFrame({"t": duration.to_numpy(float), "e": happened.to_numpy(int)})
+    out, share, green = [], 1.0, 0.0
+    for t in np.sort(d.loc[d["e"] == 1, "t"].unique()):
+        n, k = int((d["t"] >= t).sum()), int(((d["t"] == t) & (d["e"] == 1)).sum())
+        share *= 1 - k / n
+        if share > 0:
+            green += k / (n * (n - k))
+            w = Z95 * np.sqrt(green) / abs(np.log(share))
+            low, high = share ** np.exp(w), share ** np.exp(-w)
+        else:
+            low = high = np.nan
+        out.append((t, n, share, low, high))
+    return pd.DataFrame(out, columns=["time", "at_risk", "share", "low", "high"])

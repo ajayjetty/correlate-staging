@@ -73,3 +73,13 @@ def test_redundant_columns_are_named():
     x = rng.normal(size=500)
     with pytest.raises(StudyError, match="a, b"):
         logit((rng.random(500) < 0.4).astype(int), pd.DataFrame({"a": x, "b": 60 * x, "c": rng.normal(size=500)}), np.arange(500))
+
+
+def test_survival_curve_hand_worked():
+    from correlate.survival import survival_curve
+
+    c = survival_curve(pd.Series([1, 2, 2, 3, 4]), pd.Series([1, 1, 0, 0, 1]))
+    assert list(c["time"]) == [1, 2, 4] and list(c["at_risk"]) == [5, 4, 1]
+    np.testing.assert_allclose(c["share"], [0.8, 0.6, 0.0])
+    with pytest.raises(StudyError):
+        survival_curve(pd.Series([0.0]), pd.Series([1]))

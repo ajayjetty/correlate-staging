@@ -27,7 +27,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 
 ## V2 (January to March 2027): deeper statistics
 
-- [ ] **21.** Time to the outcome: survival curves with entities still active counted as not yet finished. *Proof:* planted hazard ratio recovered.
+- [x] **21.** Time to the outcome: survival curves with entities still active counted as not yet finished (library only). *Proof:* `docs/V2-CRITERIA.md`, `tests/test_v2.py`.
 - [x] **22.** Hazard model with features that change over time. *Proof:* planted hazard ratio recovered.
 - [ ] **23.** Trend inside the lookback window as a feature (rising or falling activity). *Proof:* planted trend effect recovered.
 - [ ] **24.** Seasonality: the snapshot's month as an optional adjustment. *Proof:* a planted seasonal swing is not reported as a link.
