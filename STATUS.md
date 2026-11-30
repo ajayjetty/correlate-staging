@@ -50,7 +50,7 @@ Done: tasks 22 (hazard model, library only, not in the report), 26, 28; `entity.
 6. **Corrected example, 30 unused seeds:** passes its criteria, two exactly at the limit. Coverage 111 of 120 (92.5%). The webinar placebo was wrongly given "effect found" in 3 of 30: with the 100-seed run, 7 of 130 (5.4%): about one in twenty. Passing the refutation tests did not stop these.
 7. **Numbers affected by 4 and 5:** nothing is public. In the private repository, `main`'s example report, README, seed sweep (20 of 20, 77 of 80) and HAND-TEST figures come from the first example, on seeds also used while adjusting it. HAND-TEST matches `main` and stays right for `main` only; `v2`'s docs were regenerated on 2026-11-30 from the corrected example.
 
-Task 21 done (library only). Task 31 done: 100 unused seeds, no crash, coverage 370 of 400 (92.5%), false cause 4 of 100. Next: 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
+Task 21 done (library only). Task 31 done. **Coverage is not resolved and 95% is no longer claimed:** 857 of 920 (93.2%) on 230 unused seeds. Late invoices and plan are biased low by the hidden trait (about a third of one interval's error); support tickets are not explained, a 300-seed run is under way. Tasks 23, 24, 29 pass their criteria (library only). 30 passes its criteria but the discount sweep its task names is not run. **27 failed** (28 of 40, needed 34; underpowered bar, not changed). Not started: 25, 33. 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
 
 ### Numbers on `main` that are affected (not changed there)
 

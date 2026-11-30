@@ -57,3 +57,5 @@ Made-up data, 3000 rows, one row per entity, 40 data sets each, seeds below. "Co
 ## Tasks 23 and 24, committed before any code
 
 40 data sets each, 2000 entities, 12 moments. 23 (seeds 13001): label log-odds -3 + 1.0 x trend, where trend = log((recent-half count + 1) / (earlier-half count + 1)), counts Poisson(3) per half; passes when the mean is within 0.05 of 1.0, covers at least 34 of 40, and a trend with no effect excludes zero at most 5 of 40. 24 (seeds 14001): a feature and the outcome both swing with the calendar month (amplitude 0.8 on the outcome's log-odds), nothing else links them; passes when without the adjustment the feature excludes zero in at least 34 of 40 (the test can fail) and with it at most 5 of 40.
+
+**Results, first run.** Task 23 **passed**: mean 1.002, covers 39 of 40, no effect 1 of 40. Task 24 **passed**: without the month 40 of 40, with it 3 of 40. Library functions only.
