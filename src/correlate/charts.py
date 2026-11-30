@@ -64,6 +64,25 @@ def _axes(w, h, left, top, right, bottom, x_label, y_label):
     return out
 
 
+def rate_over_time(points: list[dict], title: str, y_label: str, caption: str) -> str:
+    """points: {at, rate, part} in time order."""
+    w, h, left, top, right, bottom = 720, 300, 60, 50, 20, 56
+    m = max(p["rate"] for p in points) * 1.15 or 1
+    step = (w - left - right) / max(len(points) - 1, 1)
+    body = _axes(w, h, left, top, right, bottom, "snapshot moment", y_label)
+    for i in range(5):
+        v = m * i / 4
+        body.append(_text(left - 6, h - bottom - v / m * (h - top - bottom) + 4, f"{v * 100:.1f}%", "end"))
+    for i, p in enumerate(points):
+        x, y = left + i * step, h - bottom - p["rate"] / m * (h - top - bottom)
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{A if p["part"] == "train" else B}"><title>{p["at"]}: {p["rate"]:.4f}</title></circle>')
+        if i % max(len(points) // 6, 1) == 0:
+            body.append(_text(x, h - bottom + 16, p["at"], "middle"))
+    body.append(f'<circle cx="{left + 8}" cy="32" r="4" fill="{A}"/>' + _text(left + 18, 36, "earlier period (training)"))
+    body.append(f'<circle cx="{left + 190}" cy="32" r="4" fill="{B}"/>' + _text(left + 200, 36, "later period (test)"))
+    return _frame(title, w, h, "".join(body), caption)
+
+
 def scatter_line(points: list[tuple[float, float]], diagonal_max: float, title: str, x_label: str, y_label: str, caption: str, connect: bool) -> str:
     w, h, left, top, right, bottom = 420, 340, 56, 40, 20, 50
     m = diagonal_max

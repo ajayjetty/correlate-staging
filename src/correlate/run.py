@@ -59,6 +59,9 @@ def run(study: Study, registry: dict[str, Pack] | None = None) -> dict[str, Any]
         },
         "features": [{**asdict(f), "usable": f in usable} for f in panel.features],
         "associations": sorted(assoc, key=lambda a: -abs(math.log(a["train"]["odds_ratio_per_sd"])) if a["train"] else 0.0),
+        "rate_over_time": [
+            {"at": str(at.date()), "rows": int(len(g)), "rate": float(g["label"].mean()), "part": str(g["part"].iloc[0])} for at, g in rows.groupby("at")
+        ],
         "prediction": pred,
         "causes": causes,
     }

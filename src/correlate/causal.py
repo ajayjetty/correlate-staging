@@ -69,6 +69,18 @@ def _ipw(df: pd.DataFrame, t: str, conf: list[str]) -> tuple[float, dict]:
     return rd, overlap
 
 
+def e_value(risk_ratio: float, low: float, high: float) -> tuple[float, float]:
+    """VanderWeele and Ding: how strongly (as a risk ratio) an unrecorded confounder would have to be tied to both the
+    treatment and the outcome to explain the estimate away; then the same for the interval's end nearest 1."""
+
+    def one(r: float) -> float:
+        r = 1 / r if r < 1 else r
+        return float(r + np.sqrt(r * (r - 1)))
+
+    nearest = 1.0 if low <= 1 <= high else (low if low > 1 else high)
+    return one(risk_ratio), one(nearest)
+
+
 def check_question(q: CauseQuestion, feature_names: list[str]) -> None:
     for name in (q.treatment, *q.confounders):
         if name not in feature_names:
@@ -143,6 +155,10 @@ def test_cause(rows: pd.DataFrame, q: CauseQuestion, feature_names: list[str], s
         },
     ]
     low, high = est - Z95 * se, est + Z95 * se
+    # Odds ratio turned into an approximate risk ratio: as it is for a rare outcome, its square root otherwise.
+    rare = df["label"].mean() < 0.15
+    to_rr = (lambda b: float(np.exp(b))) if rare else (lambda b: float(np.exp(b / 2)))
+    e_point, e_limit = e_value(to_rr(est), to_rr(low), to_rr(high))
     refuted = [x["name"] for x in tests if not x["passed"]]
     reasons = []
     if refuted:
@@ -164,6 +180,8 @@ def test_cause(rows: pd.DataFrame, q: CauseQuestion, feature_names: list[str], s
         "assumptions": list(q.assumptions),
         "rows": int(len(df)),
         "treated_rows": int(df[t].sum()),
+        "e_value": e_point,
+        "e_value_interval": e_limit,
         "log_odds": est,
         "low": low,
         "high": high,

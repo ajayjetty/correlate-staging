@@ -126,6 +126,14 @@ def render(r: dict) -> str:
         }
         for a in r["associations"]
     ]
+    h.append(
+        charts.rate_over_time(
+            r["rate_over_time"],
+            "Outcome rate at each snapshot",
+            "share with the outcome",
+            "Each dot is the share of entities at that snapshot that had the outcome in the window after it. A change over time may come from who is counted, not only from what happened.",
+        )
+    )
     h.append("<h2>What moves with the outcome</h2>")
     h.append(
         charts.forest(
@@ -214,6 +222,7 @@ def render(r: dict) -> str:
             f"<li>Adjusted odds ratio: <b>{_or(q['odds_ratio'])}</b> (95% interval {_or(q['or_low'])} to {_or(q['or_high'])}).</li>"
             f"<li>Change in the chance of the outcome, averaged over everyone: {q['risk_difference'] * 100:+.2f} points "
             f"(by weighting instead: {q['risk_difference_ipw'] * 100:+.2f}).</li>"
+            f"<li>Unrecorded confounder: to explain the estimate away, one would need a risk ratio of about {q['e_value']:.2f} with both the treatment and the outcome (for the interval's nearer end, {q['e_value_interval']:.2f}; 1 means none is needed). Approximate.</li>"
             f"<li>Plain comparison with no adjustment: {q['naive_risk_difference'] * 100:+.2f} points. If this differs from the adjusted figure, "
             "the confounders matter.</li></ul>"
             "<div class='tbl'><table><tr><th>Refutation test</th><th>What it does</th><th>Result</th><th>Passed</th></tr>"
