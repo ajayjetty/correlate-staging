@@ -12,7 +12,7 @@ Three rules:
 
 | Version | Tasks | Ticked | Quality level asked | Gate |
 |---|---|---|---|---|
-| **V1** (December 2026) | 1 to 20 | 18 of 20 | 2 | **NOT PASSED: this is the version being worked on.** Open: 19 (owner's hand test) and 20 (tag, waits for 19) |
+| **V1** (December 2026) | 1 to 20 | 17 of 20 | 2 | **NOT PASSED: this is the version being worked on.** Open: 19 (owner's hand test) and 20 (tag, waits for 19) |
 | **V2** (January to March 2027) | 21 to 35 | 0 | 2 | not started |
 | **V3** (April to August 2027) | 36 to 50 | 0 | 2 | not started |
 | **V4** (September to November 2027) | 51 to 62 | 0 | 3 | not started |
