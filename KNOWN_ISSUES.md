@@ -19,3 +19,6 @@ Every open problem we know about, in plain words. A line leaves this file only w
 | Dependabot asks to raise minimum versions | Its pull requests raise lower bounds (for example scipy to 1.15.3), which would drop Python 3.9. They are left open, not merged | Monthly | Owner to decide whether V1 keeps Python 3.9 |
 | No static type checker yet | The code has type hints but mypy or pyright is not run, so a wrong type is caught only by tests | Always, until added | A V2 task; contributions welcome |
 | An effect carried by a few entities can pass the cause tests | Judged run by run, the 80 percent test fails an estimate carried by one entity. In a made-up case where 3 of 300 entities carry the whole effect, it still passed, with a wide interval (0.10 to 1.24 on the log-odds) | Found in review, 2026-11-24 | Read the interval; check whether a few large entities dominate the rows |
+| A placebo can be given a cause verdict | 3 of 30 unused seeds said "effect found" for a treatment with no effect, and the refutation tests passed | Measured 2026-11-29 | Treat one verdict as weak evidence; repeat on later data |
+| Intervals cover a little under 95% | 111 of 120 on unused seeds | Measured 2026-11-29 | Read intervals as slightly too narrow |
+| Records prepared with the future | See docs/LIMITS.md | Cannot be seen in one export | Run compare-cut on two exports |

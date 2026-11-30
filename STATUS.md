@@ -38,7 +38,19 @@ The stricter cause tests first rejected the real discount effect on seed 12. The
 
 `main` is the hand-test build and has not changed since e204e70. The owner's desk asked for roadmap work before the V1 gate passed, so `VERSIONS.md` rule 1 is set aside on this branch only. The corrections to V1's claims are on `v2`; **`main` still carries the wrong ones** (D1 in the evidence, METHODS "not tuned", STATUS on the lookback rule).
 
-Done: tasks 22 (hazard model, library only, not in the report), 26, 28. Results against criteria written first: `docs/V2-CRITERIA.md`. Next: 21, 23, 24, 25, 27, 29, 30, 31, 33 (32 was met by the 10-break check, not yet ticked). In progress: 40 unused seeds, `docs/V2-CRITERIA.md`.
+Done: tasks 22 (hazard model, library only, not in the report), 26, 28; `entity.tenure`; `compare-cut`. Results against criteria written first: `docs/V2-CRITERIA.md`. CI does not run on this branch.
+
+### Findings log, 2026-11-29
+
+1. **Tenure.** Always added before. `entity.tenure: false` leaves it out (tested, with a placeholder-start drift case). The start date still decides who is counted.
+2. **Designs that use the future to choose who is counted: the core could not detect or prevent this.** It cuts dated rows; it cannot see how tables were prepared. New: `correlate compare-cut` on two exports finds a future-chosen cohort, an outcome dated by what came later, and an attribute holding today's value (a test for each). It cannot prove a preparation clean, needs two exports, and does not compare packs. One export alone still cannot show it (kept as a test). Not prevented: undated attributes count as known at every snapshot; category levels and event kinds are read from the whole file.
+3. **Own example, cohort:** not affected. All customers are listed; regenerated at step 30 it matches the full run at 24 of 24 moments.
+4. **Own example, a future leak of another kind: yes.** No activity was recorded in a customer's leaving month, so snapshots off the 30-day grid saw the leaving coming (AUC 0.693 on grid, 0.804 shifted 15 days). Every reported V1 number used the grid, where this cannot enter. Fixed on `v2` (0.725, 0.715).
+5. **V1 crash.** Unused seeds 1001 to 1040 crashed at 1019: `invoiced_amount` was exactly 60 times `seats`. In V1's reports these two placebos are one column, and their "all others held fixed" figures mean little. `v2` names such columns.
+6. **Corrected example, 30 unused seeds:** passes its criteria, two exactly at the limit. Coverage 111 of 120 (92.5%). The webinar placebo was wrongly given "effect found" in 3 of 30: expect about one false cause in ten to twenty questions. Passing the refutation tests did not stop these.
+7. **Numbers affected by 4 and 5:** nothing is public. In the private repository, `main`'s example report, README, seed sweep (20 of 20, 77 of 80) and HAND-TEST figures come from the first example, on seeds also used while adjusting it. HAND-TEST matches `main` and stays right for `main` only; `v2`'s `docs/example-report.html` and docs still show the first example and must be regenerated.
+
+Next: regenerate `v2` docs; 21, 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
 
 ## How to pick this up
 
