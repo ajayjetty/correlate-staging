@@ -83,3 +83,30 @@ def test_survival_curve_hand_worked():
     np.testing.assert_allclose(c["share"], [0.8, 0.6, 0.0])
     with pytest.raises(StudyError):
         survival_curve(pd.Series([0.0]), pd.Series([1]))
+
+
+def test_effects_refuse_what_they_cannot_estimate():
+    from correlate.effects import by_group, by_level, doubly_robust
+
+    rng = np.random.default_rng(0)
+    d = pd.DataFrame({"entity": range(400), "label": rng.integers(0, 2, 400), "t": 1.0, "g": rng.choice(["a", "b"], 400)})
+    with pytest.raises(StudyError, match="0 or 1"):
+        doubly_robust(d, "t", [], [])
+    with pytest.raises(StudyError, match="2 to 10"):
+        by_level(d, "t", [])
+    with pytest.raises(StudyError, match="never varies"):
+        by_group(d, "t", "g", [])
+
+
+def test_levels_and_doubly_robust_recover_a_planted_effect():
+    from correlate.effects import by_level, doubly_robust
+
+    rng = np.random.default_rng(2)
+    z = rng.integers(0, 2, 20000).astype(float)
+    t = (rng.random(20000) < 0.3 + 0.3 * z).astype(float)
+    p = 1 / (1 + np.exp(1.5 - z - 0.6 * t))
+    d = pd.DataFrame({"entity": range(20000), "label": (rng.random(20000) < p).astype(int), "t": t, "z": z})
+    assert by_level(d, "t", ["z"])[1.0]["log_odds"] == pytest.approx(0.6, abs=0.12)
+    plain = d.groupby("t")["label"].mean()
+    r = doubly_robust(d, "t", [], ["z"])
+    assert r["low"] < 0.127 < r["high"] and plain[1.0] - plain[0.0] > r["high"]
