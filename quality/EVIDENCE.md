@@ -31,7 +31,7 @@ CI run at commit 60b7b21 (all jobs green: test on Python 3.9 and 3.12, quick sta
 | C5 | 2 | PASS | 2026-11-24 | 64447fe | read of `src/correlate/example.py` and `tests/conftest.py` | all data is made by code with ids like `C00001` and letters `A` to `E`; regions are compass points. No person, company, address, phone number or account |
 | C6 | 2 | N/A | 2026-11-24 | 64447fe | | Correlate has no model flow |
 | C7 | 2 | N/A | 2026-11-24 | 64447fe | | no accounts |
-| D1 | 2 | PASS | 2026-11-24 | 64447fe | `docs/WORKED-EXAMPLE.md` "What counts as recovered" | written before the sweep was run: found, placebo, covered, each defined |
+| D1 | 2 | FAIL | 2026-11-24 | 64447fe | `docs/WORKED-EXAMPLE.md` "What counts as recovered" | CORRECTED 2026-11-29: this line said the criteria were written before the sweep. They were not. After an 8-seed run failed, tenure was dropped as a placebo, the placebo rule was loosened from "no clear link" to "must not hold up", and interval coverage was split from found. The example's discount and login rules were also changed several times until the planted value came back |
 | D2 | 2 | PASS | 2026-11-24 | 64447fe | `python scripts/seed_sweep.py 1 20` | `quality/seed-sweep.md`: found and placebo checks 20 of 20 on every seed; intervals contain the planted value 77 of 80 |
 | D3 | 2 | N/A | 2026-11-24 | 64447fe | | no user has reported a bug yet. The two weak tests found by the break check are now regression tests |
 | D4 | 2 | PASS | 2026-11-24 | 64447fe | `pytest tests/test_demo.py tests/test_causal.py` | what must not happen is tested: a placebo reported as a link that held up, a confounded fake reported as a cause, cause wording among links |

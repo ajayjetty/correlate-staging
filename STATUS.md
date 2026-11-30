@@ -32,7 +32,7 @@ Seven independent reviewers (statistics, leakage, honest wording, messy input, d
 - **`check` said "usable"** for a study `run` would refuse (a cause question on a missing feature, too few outcomes). Both now refuse the same way.
 - **Tests that could not fail:** clustered errors, fitting on training rows only, the label window's last day. Each now has a test, and each is one of the 10 breaks.
 
-The stricter cause tests cost nothing on the worked example: see `quality/seed-sweep.md`.
+The stricter cause tests first rejected the real discount effect on seed 12. The 80 percent limit was then raised to 1.5 standard errors, and seeds 1 to 20 rerun. Those seeds are not independent evidence for it; see `quality/seed-sweep-fresh.md`.
 
 ## How to pick this up
 
@@ -50,7 +50,7 @@ Everything is committed and pushed to `ajayjetty/correlate-staging` (private), a
 
 - **Python, not TypeScript.** The statistics libraries that matter here (statsmodels, scipy) are Python. Same choice as the Inbox analysis notebooks.
 - **No DoWhy dependency.** The three refutation tests DoWhy offers are written directly in `src/correlate/causal.py` (about 160 lines), so the package has four dependencies and no heavy install. The method is named in `docs/METHODS.md`.
-- **An entity is counted only after a full lookback window.** Without this, new customers look quiet only because they are new, and the example showed a placebo picking up a false effect from it.
+- **An entity is counted only after a full lookback window.** Without this, new customers look quiet only because they are new. CORRECTED 2026-11-29: an earlier version said this fixed a false effect on the webinar placebo. It did not: the estimate stayed at -0.137 (interval excluding zero) after the change. Other seeds suggest chance.
 - **The example's discount goes mostly to basic-plan customers,** not to customers with few logins. With logins as the rule, the adjustment could not fully see it and the estimate came back at about -0.5 against a planted -0.7: an honest result, but a worked example should show the method working when its assumption is true. The login version is described in `KNOWN_ISSUES.md` as the hidden-trait issue.
 - **The demo exits non-zero only on a found or placebo failure,** not on an interval miss, because a correct 95% interval misses one time in twenty.
 - **CI uses Ubuntu 24.04,** because newer images no longer carry Python 3.9.

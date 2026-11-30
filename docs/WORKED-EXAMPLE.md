@@ -26,6 +26,8 @@ Two things are built in to catch an engine that is wrong in the usual ways:
 
 Not checked either way: tenure and days since the last event. Nothing was planted on them, but low-usage customers leave early, so long-staying customers are mostly high-usage ones. Tenure can then honestly move with staying. That is a real link in the data, made by who is left.
 
+The example was tuned: discounts first depended on logins, and the estimate came back near -0.5 against -0.7. The assignment rule was changed to the plan so the stated assumption is true. The login case is a real weakness of adjustment, not shown here.
+
 ## What counts as recovered
 
 `check_against_truth` in `src/correlate/report.py`:

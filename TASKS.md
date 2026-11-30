@@ -13,9 +13,9 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [x] **7.** Single-feature links in both periods, entity-clustered intervals, Benjamini-Hochberg, verdicts. *Proof:* `tests/test_stats.py`, `tests/test_demo.py`.
 - [x] **8.** All-features model scored on the later period: area under the curve with a bootstrap interval, Brier score, calibration, a too-good-to-be-true warning. *Proof:* `tests/test_demo.py`; numbers in `docs/example-report.html`.
 - [x] **9.** Cause questions: adjusted and weighting estimates, overlap, three refutation tests, verdicts. *Proof:* `tests/test_causal.py`.
-- [x] **10.** The report: one HTML file, no scripts, every chart titled, labelled and captioned, light and dark. *Proof:* `tests/test_demo.py::test_report_charts_are_all_labelled_and_the_page_runs_no_code`; looked at in a browser in both modes.
+- [ ] **10.** The report: one HTML file, no scripts, every chart titled, labelled and captioned, light and dark. *Proof:* `tests/test_demo.py::test_report_charts_are_all_labelled_and_the_page_runs_no_code`; seen in a browser in dark mode only; light mode and phone width not yet looked at.
 - [x] **11.** The worked example with planted effects, a hidden trait, a confounded cause and placebos. *Proof:* `correlate demo` prints 13 of 13; `tests/test_demo.py`.
-- [x] **12.** A 20-seed sweep of the example. *Proof:* `quality/seed-sweep.md`: found and placebo checks 20 of 20; intervals 77 of 80.
+- [x] **12.** A 20-seed sweep of the example. *Proof:* `quality/seed-sweep.md`: found and placebo checks 20 of 20; intervals 77 of 80. The example and checks were adjusted while looking at some of these seeds; fresh seeds in `quality/seed-sweep-fresh.md`.
 - [x] **13.** The pack boundary: entry point group, output checks, core never imports a pack, the docs' example pack runs. *Proof:* `tests/test_boundary.py`.
 - [x] **14.** Command line: `demo`, `run`, `check`, `example`, `packs`, plain errors with exit code 2. *Proof:* `tests/test_cli.py`.
 - [x] **15.** Docs: README with a claim table, `ARCHITECTURE.md`, `docs/STUDY-FILE.md`, `docs/METHODS.md`, `docs/WORKED-EXAMPLE.md`, `docs/PACKS.md`, `docs/LIMITS.md`. *Proof:* every path in `ARCHITECTURE.md` exists; every README claim names a test that exists.

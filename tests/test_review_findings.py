@@ -1,4 +1,4 @@
-"""One test per defect found by the adversarial review of 2026-11-24. Each failed before its fix."""
+"""One test per defect found by the adversarial review of 2026-11-24. Not each was run against the old code; scripts/break_check.py proves ten of the rules can fail."""
 
 import json
 
