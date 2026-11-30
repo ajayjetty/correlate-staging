@@ -32,9 +32,9 @@ The example was tuned: discounts first depended on logins, and the estimate came
 
 `check_against_truth` in `src/correlate/report.py`:
 
-- **found**: the adjusted estimate points the planted way and its 95% interval excludes zero; for the cause question, the verdict is "effect found, survived the tests";
+- **found**: the adjusted estimate points the planted way and its interval excludes zero; for the cause question, the verdict is "effect found, survived the tests";
 - **placebo**: nothing planted, and the feature is not reported as a link that held up (for the webinar cause question: no effect found);
-- **covered**: the 95% interval contains the planted value. By design this misses about one time in twenty, so it is measured over many seeds, not demanded on each.
+- **covered**: the interval contains the planted value. It misses sometimes, so it is measured over many seeds, not demanded on each.
 
 ## Over 30 unused seeds
 

@@ -45,4 +45,6 @@ for oracle, name in ((False, "as reported"), (True, "oracle: hidden trait in the
     for j, (k, true) in enumerate(TERMS.items()):
         est, se = a[:, j, 0], a[:, j, 1]
         sd = est.std(ddof=1)
-        print(f"  {k}: bias {est.mean() - true:+.4f} (se {sd / 10:.4f}); spread ratio {sd / se.mean():.3f}; covered {int((abs(est - true) <= 1.96 * se).sum())} of 100")
+        print(
+            f"  {k}: bias {est.mean() - true:+.4f} (se {sd / 10:.4f}); spread ratio {sd / se.mean():.3f}; covered {int((abs(est - true) <= 1.96 * se).sum())} of 100"
+        )

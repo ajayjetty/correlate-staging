@@ -106,7 +106,7 @@ def cmd_demo(a) -> int:
     print(f"\n{len(hard) - failed} of {len(hard)} found-or-placebo checks passed.")
     print(
         f"{sum(c['passed'] for c in covered)} of {len(covered)} intervals contain the planted value. "
-        "A 95% interval misses about one time in twenty, so an occasional miss here is expected."
+        "Intervals miss sometimes: on made-up data they contained the planted value about 93 times in 100."
     )
     return 1 if failed else 0
 

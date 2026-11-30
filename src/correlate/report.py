@@ -71,7 +71,7 @@ def summary_lines(r: dict) -> list[str]:
     p = r["prediction"]
     out.append(
         f"Scored on the later period it never saw, the model ranks a random case that had the outcome above one that did not "
-        f"{_pct(p['auc'])} of the time (95% interval {_pct(p['auc_low'])} to {_pct(p['auc_high'])}; 50% is a coin toss)."
+        f"{_pct(p['auc'])} of the time (interval {_pct(p['auc_low'])} to {_pct(p['auc_high'])}; 50% is a coin toss)."
     )
     for c in r["causes"]:
         if c["verdict"] == "effect found, survived the tests":
@@ -140,7 +140,7 @@ def render(r: dict) -> str:
             rows,
             f'Odds of "{r["outcome"]}", by feature',
             "odds ratio: yes against no, or per one standard deviation for a number (1 = no link; log scale)",
-            "Each feature on its own. For a yes/no feature (such as a category level) the ratio compares yes with no; for a number it is per one standard deviation. Dots are estimates, lines are 95% intervals. Blue is the earlier period, orange the later one. "
+            "Each feature on its own. For a yes/no feature (such as a category level) the ratio compares yes with no; for a number it is per one standard deviation. Dots are estimates, lines are intervals. Blue is the earlier period, orange the later one. "
             "A link that is real should show on the same side of 1 in both. These are links, not causes.",
         )
     )
@@ -171,7 +171,7 @@ def render(r: dict) -> str:
     h.append(
         "<h2>How well the later period can be predicted</h2><div class='card'>"
         f"<p>A model with every feature was fitted on the earlier period only, then scored on {p['test_rows']} later rows it never saw.</p><ul>"
-        f"<li>Ranking (area under the curve): <b>{_pct(p['auc'])}</b>, 95% interval {_pct(p['auc_low'])} to {_pct(p['auc_high'])}. 50% is a coin toss.</li>"
+        f"<li>Ranking (area under the curve): <b>{_pct(p['auc'])}</b>, interval {_pct(p['auc_low'])} to {_pct(p['auc_high'])}. 50% is a coin toss.</li>"
         f"<li>Outcome rate: {_pct(p['train_rate'])} earlier, {_pct(p['test_rate'])} later.</li>"
         f"<li>Average squared error of the predicted chance: {p['brier']:.4f}, against {p['brier_base_rate']:.4f} for guessing the earlier rate for everyone. Lower is better.</li></ul>"
     )
@@ -219,7 +219,7 @@ def render(r: dict) -> str:
             + "".join(f"<li>{escape(a)}</li>" for a in q["assumptions"])
             + "</ul>"
             f"<p>Adjusted for: {escape(', '.join(q['confounders']) or 'nothing')}. Treated means <code>{escape(q['treatment'])}</code> above zero in the lookback window: the estimate compares any of it against none. Treated rows: {q['treated_rows']} of {q['rows']}.</p><ul>"
-            f"<li>Adjusted odds ratio: <b>{_or(q['odds_ratio'])}</b> (95% interval {_or(q['or_low'])} to {_or(q['or_high'])}).</li>"
+            f"<li>Adjusted odds ratio: <b>{_or(q['odds_ratio'])}</b> (interval {_or(q['or_low'])} to {_or(q['or_high'])}).</li>"
             f"<li>Change in the chance of the outcome, averaged over everyone: {q['risk_difference'] * 100:+.2f} points "
             f"(by weighting instead: {q['risk_difference_ipw'] * 100:+.2f}).</li>"
             f"<li>Unrecorded confounder: to explain the estimate away, one would need a risk ratio of about {q['e_value']:.2f} with both the treatment and the outcome (for the interval's nearer end, {q['e_value_interval']:.2f}; 1 means none is needed). Approximate.</li>"
@@ -240,7 +240,7 @@ def render(r: dict) -> str:
                 bars,
                 f"Effect of {q['treatment']} on the log-odds of the outcome",
                 "change in log-odds (0 = no effect)",
-                "The top row is the estimate with its 95% interval. Below it, the average of each test's runs: the placebo should sit near 0, the other two near the estimate. Pass or fail is judged run by run, in the table above. "
+                "The top row is the estimate with its interval. Below it, the average of each test's runs: the placebo should sit near 0, the other two near the estimate. Pass or fail is judged run by run, in the table above. "
                 "The last rows show how much the estimate leans on each confounder.",
             )
         )
@@ -252,6 +252,7 @@ def render(r: dict) -> str:
 
     h.append(
         "<h2>Limits</h2><ul>"
+        "<li>Intervals are estimate plus or minus 1.96 standard errors. On made-up data with known answers they contained the answer about 93 times in 100, not 95; treat them as slightly too narrow.</li>"
         "<li>A link found here can come from a cause nobody recorded. Only the cause questions try to rule that out, and only for the confounders named.</li>"
         "<li>Refutation tests can catch some mistakes. Passing them does not prove a cause.</li>"
         "<li>The later period tests whether a pattern repeats in time. It does not test whether it will hold after a change in the business.</li>"
@@ -264,9 +265,8 @@ def render(r: dict) -> str:
 def check_against_truth(r: dict, truth: dict) -> list[dict]:
     """For made-up data only: did each planted effect come back, and did each placebo stay away.
 
-    kind "found": a planted effect is found when its adjusted estimate points the right way and its 95% interval
-    excludes zero. kind "covered": the 95% interval contains the planted value; by design this misses about one
-    time in twenty, so it is measured over many seeds (scripts/seed_sweep.py), not expected every time.
+    kind "found": a planted effect is found when its adjusted estimate points the right way and its interval
+    excludes zero. kind "covered": the interval contains the planted value; it misses sometimes, so it is measured over many seeds (scripts/seed_sweep.py), not expected every time.
     kind "placebo": nothing was planted, so it must not be reported as a link that held up in the later period.
     """
     out = []
@@ -280,7 +280,7 @@ def check_against_truth(r: dict, truth: dict) -> list[dict]:
         est = f"{a['log_odds_per_unit']:+.3f} ({a['low_per_unit']:+.3f} to {a['high_per_unit']:+.3f})"
         right_way = (a["low_per_unit"] > 0) if planted > 0 else (a["high_per_unit"] < 0)
         add("found", f"{name}: planted {planted:+.2f}, found in the right direction", est, right_way)
-        add("covered", f"{name}: 95% interval contains {planted:+.2f}", est, a["low_per_unit"] <= planted <= a["high_per_unit"])
+        add("covered", f"{name}: interval contains {planted:+.2f}", est, a["low_per_unit"] <= planted <= a["high_per_unit"])
     placebos = [*truth["placebos"], *[n for n in by if n.startswith("region=")]]
     for name in dict.fromkeys(placebos):
         if name in by:
@@ -307,5 +307,5 @@ def check_against_truth(r: dict, truth: dict) -> list[dict]:
                 est,
                 c["verdict"] == "effect found, survived the tests" and np.sign(c["log_odds"]) == np.sign(planted),
             )
-            add("covered", f"cause {name}: 95% interval contains {planted:+.2f}", est, c["low"] <= planted <= c["high"])
+            add("covered", f"cause {name}: interval contains {planted:+.2f}", est, c["low"] <= planted <= c["high"])
     return out

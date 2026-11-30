@@ -35,3 +35,19 @@ Survival curve with entities still active counted as not yet finished. Passes wh
 ## Why intervals cover 92.5%: diagnosis plan, committed before the run
 
 Seeds 8001 to 8100. For each planted term: bias (mean estimate minus planted, with its standard error), and spread ratio (standard deviation of estimates over mean standard error). The same with the hidden trait `u` added to the model (oracle). Reading, fixed now: **bias** if the bias is over 2.5 of its standard errors and the oracle's is not; **errors too small** if the spread ratio is above 1.14 (about two of its own standard errors, 0.07) with and without the oracle. Both, or neither, are possible and will be said. No criterion changes as a result.
+
+**Result, by the rules fixed above.** Late invoices: **bias** (-0.0135, 3.3 of its errors; oracle -0.0051, 1.2). Plan: **bias** (-0.0232, 4.1; oracle -0.0113, 2.0, so the oracle may keep some). Support tickets: neither (bias -1.3 of its errors; spread ratio 1.107, under 1.14; coverage 92, oracle 91). Discount: neither (coverage 96). Coverage in this run 376 of 400. **Not resolved:** the bias (about 0.3 to 0.4 of one interval's error) explains part of the shortfall for two terms and none of it for tickets.
+
+## Support tickets, committed before the run
+
+Seeds 9001 to 9300, as reported, no oracle. Errors are too small if the spread ratio exceeds 1.082 (two of its own errors, 0.041, above 1). If coverage is under 273 of 300 the shortfall for tickets stands whatever the ratio says.
+
+## Tasks 27, 29, 30, committed before any code was run
+
+Made-up data, 3000 rows, one row per entity, 40 data sets each, seeds below. "Covers" uses the nominal 1.96 interval and needs at least 34 of 40.
+
+| Task | Data | Passes when |
+|---|---|---|
+| 30 doubly robust (seeds 10001) | binary confounded treatment, true risk difference computed from the generator; once with the outcome model wrong (a confounder left out of it) and once with the treatment model wrong | in both, mean within 0.01 of the truth and covers at least 34 of 40; with both wrong, mean off by more than 0.02 (the test can fail) |
+| 29 more than two levels (seeds 11001) | levels 0, 1, 2 confounded by z, log-odds 0, 0.4, 0.8 | each level's mean within 0.05 and covers at least 34 of 40; with no effect, at most 5 of 40 call level 2 non-zero |
+| 27 groups (seeds 12001) | effect 0.8 in one of 5 groups, 0.2 in the others; and a set with 0.2 in all | after Benjamini-Hochberg the different group is found in at least 34 of 40, and no group is reported in at least 34 of 40 of the equal sets |
