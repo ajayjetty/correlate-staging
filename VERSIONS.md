@@ -35,7 +35,7 @@ Target: December 2026. Tasks 1 to 20. Tag when passed: `v0.1.0`.
 
 - Tasks 1 to 20 are ticked, each with its proof, including the owner's hand test (19).
 - Every level 1 and level 2 check that applies is a pass in [quality/EVIDENCE.md](quality/EVIDENCE.md), or set aside with the owner's agreement.
-- CI is green on the tagged commit.
+- `sh scripts/check.sh` passes on the laptop at the tagged commit (no GitHub Actions, owner's rule 2026-11-30).
 
 Passing this gate makes V1 ready for a public release. Publishing is still the owner's yes, separately.
 

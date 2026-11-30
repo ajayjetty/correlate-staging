@@ -1,3 +1,5 @@
+**2026-11-30: GitHub Actions is retired by the owner. Rows that cite a CI run are history and are no longer evidence; C2 stands only as far as `sh scripts/check.sh` on the laptop (Python 3.9).**
+
 # v2 branch: rows dated 2026-11-24 were measured on the first example and not rerun, except D2, C4, L2 and time.
 
 ## Evidence for the quality standard

@@ -18,7 +18,7 @@ Working on **V1** only. Every task a build session can do is done. See [VERSIONS
 - The engine (`src/correlate`), the `correlate` command (`demo`, `run`, `check`, `example`, `packs`), the HTML report, the pack boundary.
 - The worked example on made-up data: 13 of 13 found-or-placebo checks on the demo seed; over 30 unused seeds: every planted effect found 30 of 30; intervals contain the planted value 111 of 120; the webinar placebo wrongly got "effect found" in 3 of 30 ([quality/seed-sweep-v2.md](quality/seed-sweep-v2.md)).
 - 84 tests in about 50 seconds; a break check that breaks the code in 10 places and sees a named test go red each time.
-- CI green on Python 3.9 and 3.12, plus the README quick start from a clean checkout.
+- **No GitHub Actions, ever** (owner's permanent rule, 2026-11-30: trigger no workflow, add no workflow file, never turn Actions on, never wait for or cite CI). Checks run on the laptop: `sh scripts/check.sh`, one heavy job at a time, 3 cores, nice 19, 4 GB. Python 3.9 only here; 3.12 is not checked locally.
 
 ## Adversarial review, 2026-11-24
 
@@ -38,7 +38,7 @@ The stricter cause tests first rejected the real discount effect on seed 12. The
 
 `main` is the hand-test build and has not changed since e204e70. The owner's desk asked for roadmap work before the V1 gate passed, so `VERSIONS.md` rule 1 is set aside on this branch only. The corrections to V1's claims are on `v2`; **`main` still carries the wrong ones** (D1 in the evidence, METHODS "not tuned", STATUS on the lookback rule).
 
-Done: tasks 22 (hazard model, library only, not in the report), 26, 28; `entity.tenure`; `compare-cut`. Results against criteria written first: `docs/V2-CRITERIA.md`. CI does not run on this branch.
+Done: tasks 22 (hazard model, library only, not in the report), 26, 28; `entity.tenure`; `compare-cut`. Results against criteria written first: `docs/V2-CRITERIA.md`.
 
 ### Findings log, 2026-11-29
 
@@ -68,7 +68,7 @@ The leaving-month leak itself does not enter `main`'s figures (all on the 30-day
 
 ## How to pick this up
 
-Everything is committed and pushed to `ajayjetty/correlate-staging` (private), after every step. Clone it, follow CONTRIBUTING.md, run `pytest`. CI must stay green. The next action is the owner's hand test; after a yes, tag `v0.1.0` (task 20). No task of V2 starts before that.
+Everything is committed and pushed to `ajayjetty/correlate-staging` (private), after every step. Clone it, follow CONTRIBUTING.md, run `pytest`. `sh scripts/check.sh` must pass. The next action is the owner's hand test; after a yes, tag `v0.1.0` (task 20). No task of V2 starts before that.
 
 ## Owner list for V1
 

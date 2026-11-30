@@ -20,7 +20,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [x] **14.** Command line: `demo`, `run`, `check`, `example`, `packs`, plain errors with exit code 2. *Proof:* `tests/test_cli.py`.
 - [x] **15.** Docs: README with a claim table, `ARCHITECTURE.md`, `docs/STUDY-FILE.md`, `docs/METHODS.md`, `docs/WORKED-EXAMPLE.md`, `docs/PACKS.md`, `docs/LIMITS.md`. *Proof:* every path in `ARCHITECTURE.md` exists; every README claim names a test that exists.
 - [x] **16.** Project files: `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`, issue and pull request templates, Dependabot. *Proof:* the files exist.
-- [x] **17.** CI workflow: lint, format, tests on Python 3.9 and 3.12, unused-code check, break check, and the README quick start from a clean checkout; actions pinned to commits. *Proof:* green CI run, linked in `quality/EVIDENCE.md`.
+- [x] **17.** (GitHub Actions retired by the owner, 2026-11-30; `scripts/check.sh` replaces it) CI workflow: lint, format, tests on Python 3.9 and 3.12, unused-code check, break check, and the README quick start from a clean checkout; actions pinned to commits. *Proof:* green CI run, linked in `quality/EVIDENCE.md`.
 - [x] **18.** README quick start verified from a clean clone of the private repository. *Proof:* `quality/EVIDENCE.md`, line C1.
 - [ ] **19.** OWNER: hand test with `MANUAL_TEST.md`, and write findings into `KNOWN_ISSUES.md`. *Proof:* owner's yes.
 - [ ] **20.** BLOCKED on task 19: tag v0.1.0 in the private repository. *Proof:* the tag exists.
