@@ -13,7 +13,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [x] **7.** Single-feature links in both periods, entity-clustered intervals, Benjamini-Hochberg, verdicts. *Proof:* `tests/test_stats.py`, `tests/test_demo.py`.
 - [x] **8.** All-features model scored on the later period: area under the curve with a bootstrap interval, Brier score, calibration, a too-good-to-be-true warning. *Proof:* `tests/test_demo.py`; numbers in `docs/example-report.html`.
 - [x] **9.** Cause questions: adjusted and weighting estimates, overlap, three refutation tests, verdicts. *Proof:* `tests/test_causal.py`.
-- [ ] **10.** The report: one HTML file, no scripts, every chart titled, labelled and captioned, light and dark. *Proof:* `tests/test_demo.py::test_report_charts_are_all_labelled_and_the_page_runs_no_code`; seen in a browser in dark mode only; light mode and phone width not yet looked at.
+- [x] **10.** The report: one HTML file, no scripts, every chart titled, labelled and captioned, light and dark. *Proof:* `tests/test_demo.py::test_report_charts_are_all_labelled_and_the_page_runs_no_code`; seen in a browser in dark and, on 2026-11-29, light mode and at phone width (nothing ran off the page; chart labels were too small on a phone, fixed on branch `v2` but not looked at again).
 - [x] **11.** The worked example with planted effects, a hidden trait, a confounded cause and placebos. *Proof:* `correlate demo` prints 13 of 13; `tests/test_demo.py`.
 - [x] **12.** A 20-seed sweep of the example. *Proof:* `quality/seed-sweep.md`: found and placebo checks 20 of 20; intervals 77 of 80. The example and checks were adjusted while looking at some of these seeds; fresh seeds in `quality/seed-sweep-fresh.md`.
 - [x] **13.** The pack boundary: entry point group, output checks, core never imports a pack, the docs' example pack runs. *Proof:* `tests/test_boundary.py`.
@@ -28,13 +28,13 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 ## V2 (January to March 2027): deeper statistics
 
 - [ ] **21.** Time to the outcome: survival curves with entities still active counted as not yet finished. *Proof:* planted hazard ratio recovered.
-- [ ] **22.** Hazard model with features that change over time. *Proof:* planted hazard ratio recovered.
+- [x] **22.** Hazard model with features that change over time. *Proof:* planted hazard ratio recovered.
 - [ ] **23.** Trend inside the lookback window as a feature (rising or falling activity). *Proof:* planted trend effect recovered.
 - [ ] **24.** Seasonality: the snapshot's month as an optional adjustment. *Proof:* a planted seasonal swing is not reported as a link.
 - [ ] **25.** A second worked example: late payments, an outcome that repeats. *Proof:* its own seed sweep.
-- [ ] **26.** Sensitivity to an unrecorded confounder (E-value) for each cause question. *Proof:* hand-worked values match.
+- [x] **26.** Sensitivity to an unrecorded confounder (E-value) for each cause question. *Proof:* hand-worked values match.
 - [ ] **27.** Effects that differ by group, with the false discovery rate controlled. *Proof:* a planted group difference recovered; none reported on placebo groups.
-- [ ] **28.** A chart of the outcome rate over snapshot moments. *Proof:* test that it is labelled.
+- [x] **28.** A chart of the outcome rate over snapshot moments. *Proof:* test that it is labelled.
 - [ ] **29.** Treatments with more than two levels in cause questions. *Proof:* planted dose effect recovered.
 - [ ] **30.** Doubly robust estimate beside the two in V1. *Proof:* recovers the planted discount effect over the seed sweep.
 - [ ] **31.** Interval coverage over 100 seeds reported per check. *Proof:* `quality/seed-sweep.md`.

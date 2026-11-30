@@ -1,12 +1,12 @@
 # STATUS
 
-Updated: 2026-11-27. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
+Updated: 2026-11-29. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
 
 ## Progress by version
 
 | Version | Tasks | Ticked | Gate |
 |---|---|---|---|
-| **V1** (December 2026) | 1 to 20 | 17 of 20 | **NOT PASSED: this is the version being worked on.** Open: 19 (owner's hand test), 20 (tag, waits for 19) |
+| **V1** (December 2026) | 1 to 20 | 18 of 20 | **NOT PASSED: this is the version being worked on.** Open: 19 (owner's hand test), 20 (tag, waits for 19) |
 | V2 (January to March 2027) | 21 to 35 | 0 | not started |
 | V3 (April to August 2027) | 36 to 50 | 0 | not started |
 | V4 (September to November 2027) | 51 to 62 | 0 | not started |
@@ -33,6 +33,12 @@ Seven independent reviewers (statistics, leakage, honest wording, messy input, d
 - **Tests that could not fail:** clustered errors, fitting on training rows only, the label window's last day. Each now has a test, and each is one of the 10 breaks.
 
 The stricter cause tests first rejected the real discount effect on seed 12. The 80 percent limit was then raised to 1.5 standard errors, and seeds 1 to 20 rerun. Those seeds are not independent evidence for it; see `quality/seed-sweep-fresh.md`.
+
+## Branch `v2` (2026-11-29)
+
+`main` is the hand-test build and has not changed since e204e70. The owner's desk asked for roadmap work before the V1 gate passed, so `VERSIONS.md` rule 1 is set aside on this branch only. The corrections to V1's claims are on `v2`; **`main` still carries the wrong ones** (D1 in the evidence, METHODS "not tuned", STATUS on the lookback rule).
+
+Done: tasks 22 (hazard model, library only, not in the report), 26, 28. Results against criteria written first: `docs/V2-CRITERIA.md`. Next: 21, 23, 24, 25, 27, 29, 30, 31, 33 (32 was met by the 10-break check, not yet ticked). In progress: 40 unused seeds, `quality/seed-sweep-fresh.md`.
 
 ## How to pick this up
 
