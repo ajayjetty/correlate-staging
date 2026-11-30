@@ -29,3 +29,5 @@ Seeds 4001 to 4100, engine and example as at this commit. A measurement: every c
 Survival curve with entities still active counted as not yet finished. Passes when: a hand-worked five-row case matches exactly; and on 200 made-up sets (seeds 7001 to 7200, 300 entities, constant monthly rate 0.05, follow-up cut at a random point between 5 and 30 months) the 95% interval at month 10 contains exp(-0.5) in 182 to 198 of 200.
 
 **Result, first run: passed.** 185 of 200 (92.5%); hand-worked case exact. Library function only, not in the report.
+
+**Task 31 result, first run: within its bounds, two intervals exactly at the limit** (`quality/seed-sweep-100.md`). No crash. Coverage 91, 95, 93, 91 of 100: 370 of 400, 92.5%. With the 30-seed run, 481 of 520 (92.5%): intervals cover less than 95%, the same shortfall twice. Cause not established; one candidate is the hidden trait shrinking logistic estimates. Webinar placebo wrongly "effect found" 4 of 100; with the 30-seed run 7 of 130 (5.4%), about the 5% a 95% interval allows. The refutation tests did not lower that rate. `seats` and `invoiced_amount` wrongly held up once each.

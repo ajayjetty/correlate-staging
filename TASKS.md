@@ -37,7 +37,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [x] **28.** A chart of the outcome rate over snapshot moments. *Proof:* test that it is labelled.
 - [ ] **29.** Treatments with more than two levels in cause questions. *Proof:* planted dose effect recovered.
 - [ ] **30.** Doubly robust estimate beside the two in V1. *Proof:* recovers the planted discount effect over the seed sweep.
-- [ ] **31.** Interval coverage over 100 seeds reported per check. *Proof:* `quality/seed-sweep-100.md`.
+- [x] **31.** Interval coverage over 100 seeds reported per check. *Proof:* `quality/seed-sweep-100.md`.
 - [ ] **32.** Mutation check: break the code in ten places, a named test goes red each time. *Proof:* script output.
 - [ ] **33.** Report in a second language. *Proof:* test on headings.
 - [ ] **34.** OWNER: read the V2 report on the late-payment example. *Proof:* owner's yes.

@@ -47,10 +47,10 @@ Done: tasks 22 (hazard model, library only, not in the report), 26, 28; `entity.
 3. **Own example, cohort:** not affected. All customers are listed; regenerated at step 30 it matches the full run at 24 of 24 moments.
 4. **Own example, a future leak of another kind: yes.** No activity was recorded in a customer's leaving month, so snapshots off the 30-day grid saw the leaving coming (AUC 0.693 on grid, 0.804 shifted 15 days). Every reported V1 number used the grid, where this cannot enter. Fixed on `v2` (0.725, 0.715).
 5. **V1 crash.** Unused seeds 1001 to 1040 crashed at 1019: `invoiced_amount` was exactly 60 times `seats`. In V1's reports these two placebos are one column, and their "all others held fixed" figures mean little. `v2` names such columns.
-6. **Corrected example, 30 unused seeds:** passes its criteria, two exactly at the limit. Coverage 111 of 120 (92.5%). The webinar placebo was wrongly given "effect found" in 3 of 30: expect about one false cause in ten to twenty questions. Passing the refutation tests did not stop these.
+6. **Corrected example, 30 unused seeds:** passes its criteria, two exactly at the limit. Coverage 111 of 120 (92.5%). The webinar placebo was wrongly given "effect found" in 3 of 30: with the 100-seed run, 7 of 130 (5.4%): about one in twenty. Passing the refutation tests did not stop these.
 7. **Numbers affected by 4 and 5:** nothing is public. In the private repository, `main`'s example report, README, seed sweep (20 of 20, 77 of 80) and HAND-TEST figures come from the first example, on seeds also used while adjusting it. HAND-TEST matches `main` and stays right for `main` only; `v2`'s docs were regenerated on 2026-11-30 from the corrected example.
 
-Task 21 done (library only). Task 31 (100 unused seeds) running. Next: 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
+Task 21 done (library only). Task 31 done: 100 unused seeds, no crash, coverage 370 of 400 (92.5%), false cause 4 of 100. Next: 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
 
 ### Numbers on `main` that are affected (not changed there)
 
