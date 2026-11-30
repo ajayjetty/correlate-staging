@@ -31,3 +31,7 @@ Survival curve with entities still active counted as not yet finished. Passes wh
 **Result, first run: passed.** 185 of 200 (92.5%); hand-worked case exact. Library function only, not in the report.
 
 **Task 31 result, first run: within its bounds, two intervals exactly at the limit** (`quality/seed-sweep-100.md`). No crash. Coverage 91, 95, 93, 91 of 100: 370 of 400, 92.5%. With the 30-seed run, 481 of 520 (92.5%): intervals cover less than 95%, the same shortfall twice. Cause not established; one candidate is the hidden trait shrinking logistic estimates. Webinar placebo wrongly "effect found" 4 of 100; with the 30-seed run 7 of 130 (5.4%), about the 5% a 95% interval allows. The refutation tests did not lower that rate. `seats` and `invoiced_amount` wrongly held up once each.
+
+## Why intervals cover 92.5%: diagnosis plan, committed before the run
+
+Seeds 8001 to 8100. For each planted term: bias (mean estimate minus planted, with its standard error), and spread ratio (standard deviation of estimates over mean standard error). The same with the hidden trait `u` added to the model (oracle). Reading, fixed now: **bias** if the bias is over 2.5 of its standard errors and the oracle's is not; **errors too small** if the spread ratio is above 1.14 (about two of its own standard errors, 0.07) with and without the oracle. Both, or neither, are possible and will be said. No criterion changes as a result.
