@@ -5,9 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
-from . import __version__, causal, example, packs, stats
+import pandas as pd
+
+from . import __version__, audit, causal, example, packs, stats
 from .config import StudyError, load_study
 from .history import read_tables
 from .panel import build_panel, usable_features
@@ -57,6 +60,25 @@ def cmd_check(a) -> int:
         )
     print(f"Features ({len(panel.features)}): {', '.join(f.name for f in panel.features)}")
     print("The study file and data are usable.")
+    return 0
+
+
+def cmd_compare_cut(a) -> int:
+    try:
+        cut = pd.Timestamp(date.fromisoformat(a.cut))
+    except ValueError as e:
+        raise StudyError(f"--cut: '{a.cut}' is not a date in the form YYYY-MM-DD") from e
+    result = audit.compare_cut(load_study(a.early), load_study(a.full), cut)
+    bad = [r for r in result if not audit.clean([r])]
+    for r in bad:
+        print(
+            f"{r['at'].date()}: counted {r['early']} early, {r['full']} full; only early {r['only_early']}, only full {r['only_full']}; "
+            f"labels differ {r['labels_differ']}; features differ: {', '.join(r['features_differ']) or 'none'}"
+        )
+    if bad:
+        print(f"{len(bad)} of {len(result)} past moments changed once later records were known. Results from this preparation use the future.")
+        return 1
+    print(f"No difference at {len(result)} past moments. This covers these two exports only; it does not prove the preparation clean.")
     return 0
 
 
@@ -119,6 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--customers", type=int, default=3000)
     p.add_argument("--seed", type=int, default=11)
     p.set_defaults(fn=cmd_example)
+    p = sub.add_parser("compare-cut", help="show whether the past changes once later records are known")
+    p.add_argument("early", help="study file on records prepared only up to the cut date")
+    p.add_argument("full", help="study file on all records, prepared the same way")
+    p.add_argument("--cut", required=True, help="the early export's date, YYYY-MM-DD")
+    p.set_defaults(fn=cmd_compare_cut)
     p = sub.add_parser("packs", help="list installed analysis packs")
     p.set_defaults(fn=cmd_packs)
     a = ap.parse_args(argv)

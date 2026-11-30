@@ -54,6 +54,16 @@ def last_known_date(tables: Tables) -> pd.Timestamp:
     return max(d for d in dates if pd.notna(d))
 
 
+def counted_view(study: Study, tables: Tables, first_outcome: pd.Series, t: pd.Timestamp) -> View:
+    """The past at `t`, holding only the entities counted at `t`."""
+    view = view_before(tables, t)
+    ents = view.entities[view.entities["start"] <= t - pd.Timedelta(days=study.snapshots.lookback_days)]
+    if not study.outcome.repeats:
+        done = first_outcome.reindex(ents.index)
+        ents = ents[~(done < t).to_numpy()]
+    return View(view.at, ents, view.events, view.invoices)
+
+
 def build_panel(study: Study, tables: Tables, packs: list[Pack]) -> Panel:
     horizon = pd.Timedelta(days=study.snapshots.horizon_days)
     lookback = pd.Timedelta(days=study.snapshots.lookback_days)
@@ -77,16 +87,11 @@ def build_panel(study: Study, tables: Tables, packs: list[Pack]) -> Panel:
         if t + horizon > test_from and t < test_from:
             dropped += 1
             continue
-        view = view_before(tables, t)
-        ents = view.entities[view.entities["start"] <= t - lookback]
-        if not study.outcome.repeats:
-            done = first_outcome.reindex(ents.index)
-            ents = ents[~(done < t).to_numpy()]
-        ids = ents.index
-        view = View(view.at, ents, view.events, view.invoices)
+        view = counted_view(study, tables, first_outcome, t)
+        ids = view.entities.index
         if len(ids) == 0:
             continue
-        feats, finfo = built_in(view, lookback, study.entity.attributes, levels, tables.entities, kinds)
+        feats, finfo = built_in(view, lookback, study.entity.attributes, levels, tables.entities, kinds, study.entity.tenure)
         for pack in packs:
             for b in pack.builders:
                 extra = check_output(pack, b, b.build(view, lookback), ids)

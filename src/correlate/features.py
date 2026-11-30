@@ -28,12 +28,13 @@ class FeatureInfo:
     source: str  # "built-in" or the pack's name
 
 
-def _attributes(view: View, attributes: dict[str, str]) -> tuple[pd.DataFrame, list[FeatureInfo]]:
+def _attributes(view: View, attributes: dict[str, str], tenure: bool) -> tuple[pd.DataFrame, list[FeatureInfo]]:
     ents = view.entities
     out = pd.DataFrame(index=ents.index)
     info = []
-    out["tenure_days"] = (view.at - ents["start"]).dt.days.astype(float)
-    info.append(FeatureInfo("tenure_days", "days since the entity started", "built-in"))
+    if tenure:
+        out["tenure_days"] = (view.at - ents["start"]).dt.days.astype(float)
+        info.append(FeatureInfo("tenure_days", "days since the entity started", "built-in"))
     for col, kind in attributes.items():
         if kind == "number":
             out[col] = ents[col].astype(float)
@@ -97,10 +98,16 @@ def invoice_features(view: View, lookback: pd.Timedelta) -> pd.DataFrame:
 
 
 def built_in(
-    view: View, lookback: pd.Timedelta, attributes: dict[str, str], levels: dict[str, list[str]], entities_all: pd.DataFrame, kinds: list[str]
+    view: View,
+    lookback: pd.Timedelta,
+    attributes: dict[str, str],
+    levels: dict[str, list[str]],
+    entities_all: pd.DataFrame,
+    kinds: list[str],
+    tenure: bool = True,
 ) -> tuple[pd.DataFrame, list[FeatureInfo]]:
     parts, info = [], []
-    a, ai = _attributes(view, attributes)
+    a, ai = _attributes(view, attributes, tenure)
     parts.append(a)
     info += ai
     c, ci = category_columns(view, levels, entities_all)

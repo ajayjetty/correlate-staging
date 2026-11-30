@@ -24,6 +24,7 @@ class EntityTable:
     id: str
     start: str
     attributes: dict[str, str]  # column -> "number" or "category"
+    tenure: bool = True  # false when the start dates are missing, invented or only roughly known
 
 
 @dataclass(frozen=True)
@@ -146,7 +147,12 @@ def parse_study(raw: dict, folder: Path) -> Study:
     for col, kind in attributes.items():
         if kind not in ("number", "category"):
             raise StudyError(f"entity.attributes.{col}: must be 'number' or 'category', got {kind!r}")
-    entity = EntityTable(_file(folder, _need(e, "file", "entity"), "entity.file"), _need(e, "id", "entity"), _need(e, "start", "entity"), dict(attributes))
+    tenure = e.get("tenure", True)
+    if not isinstance(tenure, bool):
+        raise StudyError("entity.tenure: must be true or false")
+    entity = EntityTable(
+        _file(folder, _need(e, "file", "entity"), "entity.file"), _need(e, "id", "entity"), _need(e, "start", "entity"), dict(attributes), tenure
+    )
 
     events = None
     if "events" in raw:
