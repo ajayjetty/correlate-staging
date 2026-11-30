@@ -29,6 +29,7 @@ A study is one JSON file. File paths inside it are relative to the study file. E
 | `entity.file`, `entity.id` | yes | One row per entity. The id must be unique |
 | `entity.start` | yes | The date the entity began (signed up, opened the account). An entity is counted from `lookback_days` after this |
 | `entity.attributes` | no | Columns to use as features: `"number"` or `"category"`. A category gets one 0/1 feature per level; the most common level is the comparison and gets none |
+| `entity.tenure` | no, default `true` | `false` leaves out `tenure_days`. Use it when start dates are missing, invented or a placeholder: tenure is then only calendar time, and the model carries any drift in the training period on into the later one. The start date is still used to decide who has a full lookback window |
 | `events.file`, `events.time`, `events.kind` | no | Dated events. Each kind becomes a count over the lookback window. `events.id` defaults to `entity.id` |
 | `invoices.file`, `due`, `paid`, `amount` | no | One row per invoice. `paid` may be blank (not paid). Gives `late_invoices` and `invoiced_amount` |
 | `invoices.id` | no | The id column of the invoice table. Defaults to `entity.id` |

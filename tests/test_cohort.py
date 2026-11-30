@@ -113,3 +113,42 @@ def test_the_command_exits_1_on_a_difference_and_refuses_an_uncut_export(full, t
     raw["packs"] = ["x"]
     (b / "study.json").write_text(json.dumps(raw))
     assert main(args) == 2
+
+
+def test_with_a_placeholder_start_tenure_is_only_calendar_time_and_can_be_left_out(tmp_path):
+    """Every start is the same day. The outcome rate climbs through training, then drops back: tenure carries the climb on."""
+    import numpy as np
+
+    from correlate import stats
+
+    rng = np.random.default_rng(0)
+    ids = [f"E{i}" for i in range(400)]
+    days = [pd.Timestamp("2024-01-01") + pd.Timedelta(days=30 * k) for k in range(12)]
+    out, ev = [], []
+    for k, d in enumerate(days):
+        rate = 0.05 + 0.04 * k if k < 8 else 0.10
+        for i in ids:
+            ev += [(i, d - pd.Timedelta(days=5), "use")] * int(rng.integers(0, 3))
+            if rng.random() < rate:
+                out.append((i, d + pd.Timedelta(days=3)))
+    pd.DataFrame({"id": ids, "start": "2020-01-01"}).to_csv(tmp_path / "c.csv", index=False)
+    pd.DataFrame(ev + [("E0", days[-1] + pd.Timedelta(days=40), "use")], columns=["id", "time", "kind"]).to_csv(tmp_path / "e.csv", index=False)
+    pd.DataFrame(out, columns=["id", "t"]).to_csv(tmp_path / "o.csv", index=False)
+    raw = {
+        "entity": {"file": "c.csv", "id": "id", "start": "start"},
+        "events": {"file": "e.csv", "time": "time", "kind": "kind"},
+        "outcome": {"file": "o.csv", "time": "t", "label": "late", "repeats": True},
+        "snapshots": {"first": "2024-01-01", "last": str(days[-1].date()), "every_days": 30, "lookback_days": 30, "horizon_days": 30},
+        "split": {"test_from": str(days[8].date())},
+    }
+    gap = {}
+    for tenure in (True, False):
+        raw["entity"]["tenure"] = tenure
+        (tmp_path / "s.json").write_text(json.dumps(raw))
+        study = load_study(tmp_path / "s.json")
+        rows = build_panel(study, read_tables(study), []).rows
+        names = [c for c in rows.columns if c not in ("entity", "at", "label", "part")]
+        assert ("tenure_days" in names) is tenure
+        test = rows[rows["part"] == "test"]
+        gap[tenure] = abs(stats.predict(stats.adjusted(rows, names)["coef"], test).mean() - test["label"].mean())
+    assert gap[False] < gap[True] / 2

@@ -10,3 +10,9 @@
 - **Causes that are not 0/1.** A cause question compares "any" with "none" of the treatment in the lookback window.
 
 These are also listed, with what to do about each, in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+## Records prepared with the future
+
+Correlate cuts every table by date. It cannot see how a table was made. If only customers who came back later are listed, if leaving is dated by what came after it, or if an attribute is today's value, the future is already inside the files and one export cannot show it: the run completes and looks better than it is. Attributes have no dates and are taken as known at every snapshot.
+
+`correlate compare-cut early.json full.json --cut YYYY-MM-DD` compares the same preparation run on records up to an early day and on all records. Any difference at a past moment proves later records were used, or old ones corrected. No difference covers only those two exports; packs are not compared. Two smaller uses of the whole file remain inside the engine: the list of category levels and the list of event kinds.
