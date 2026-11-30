@@ -1,4 +1,6 @@
-# Evidence for the quality standard
+# v2 branch: rows dated 2026-11-24 were measured on the first example and not rerun, except D2, C4, L2 and time.
+
+## Evidence for the quality standard
 
 One line per check of the OpenJetty quality standard (kept in the private plan, `QUALITY.md`) at levels 1 and 2, the levels V1 asks for. Each line: the check, its level, where it stands, the date, the commit, the command, and what it printed or the CI run that ran it.
 
@@ -27,12 +29,12 @@ CI run at commit 60b7b21 (all jobs green: test on Python 3.9 and 3.12, quick sta
 | C1 | 2 | PASS | 2026-11-24 | 8282c36 | a fresh clone of the private repository into an empty folder, then the README quick start word for word on macOS, Python 3.9 | the first try FAILED: the pip that comes with Python 3.9 cannot do an editable install of this package. The README now says `pip install .`; with that, `correlate demo` printed "13 of 13 found-or-placebo checks passed". Also the `quickstart` job of [the CI run](https://github.com/ajayjetty/correlate-staging/actions/runs/45345148293) |
 | C2 | 1 | PASS | 2026-11-24 | 60b7b21 | the latest run on `main` | [CI run](https://github.com/ajayjetty/correlate-staging/actions/runs/45345148293): test (3.9), test (3.12), quickstart all success |
 | C3 | 2 | PASS | 2026-11-24 | 64447fe | `pytest tests/test_demo.py` | the outcome a user cares about is checked: planted effects found, placebos not reported, every chart labelled, no cause wording among links |
-| C4 | 2 | PASS (updated 2026-11-24 after review: 10 of 10 breaks) | 2026-11-24 | 64447fe | `python scripts/break_check.py` | "5 of 5 breaks were caught". It first found 2 tests that could not fail (leakage and split); both were made stronger |
+| C4 | 2 | PASS | 2026-11-30 | 223a118 | `python scripts/break_check.py` | see STATUS: 10 breaks. It first found 2 tests that could not fail |
 | C5 | 2 | PASS | 2026-11-24 | 64447fe | read of `src/correlate/example.py` and `tests/conftest.py` | all data is made by code with ids like `C00001` and letters `A` to `E`; regions are compass points. No person, company, address, phone number or account |
 | C6 | 2 | N/A | 2026-11-24 | 64447fe | | Correlate has no model flow |
 | C7 | 2 | N/A | 2026-11-24 | 64447fe | | no accounts |
 | D1 | 2 | FAIL | 2026-11-24 | 64447fe | `docs/WORKED-EXAMPLE.md` "What counts as recovered" | CORRECTED 2026-11-29: this line said the criteria were written before the sweep. They were not. After an 8-seed run failed, tenure was dropped as a placebo, the placebo rule was loosened from "no clear link" to "must not hold up", and interval coverage was split from found. The example's discount and login rules were also changed several times until the planted value came back |
-| D2 | 2 | PASS | 2026-11-24 | 64447fe | `python scripts/seed_sweep.py 1 20` | `quality/seed-sweep.md`: found and placebo checks 20 of 20 on every seed; intervals contain the planted value 77 of 80 |
+| D2 | 2 | PASS | 2026-11-30 | e1070e2 | `python scripts/seed_sweep.py 3001 3030` | `quality/seed-sweep-v2.md`: found 30 of 30; intervals 111 of 120; webinar placebo wrongly "effect found" 3 of 30. Criteria first: `docs/V2-CRITERIA.md` |
 | D3 | 2 | N/A | 2026-11-24 | 64447fe | | no user has reported a bug yet. The two weak tests found by the break check are now regression tests |
 | D4 | 2 | PASS | 2026-11-24 | 64447fe | `pytest tests/test_demo.py tests/test_causal.py` | what must not happen is tested: a placebo reported as a link that held up, a confounded fake reported as a cause, cause wording among links |
 | D7, E1 to E5, F1 to F3, F5 to F7 | 1 to 2 | N/A | 2026-11-24 | 64447fe | | no model, no tools, no messages, no queries a model writes |
@@ -45,10 +47,10 @@ CI run at commit 60b7b21 (all jobs green: test on Python 3.9 and 3.12, quick sta
 | I2 | 2 | PASS | 2026-11-24 | 64447fe | `pip-licenses --packages numpy pandas scipy statsmodels patsy python-dateutil pytz six tzdata typing_extensions packaging` | BSD (numpy, pandas, patsy, scipy, statsmodels), MIT (pytz, six), Apache-2.0 (tzdata), Apache-2.0 or BSD (packaging, python-dateutil), PSF-2.0 (typing_extensions). All usable under MIT |
 | I3 | 2 | PASS | 2026-11-24 | 64447fe | `ls requirements.lock`; CI installs with `-c requirements.lock` | one lock file, committed, used by CI |
 | I8 | 2 | PASS | 2026-11-24 | 64447fe | `grep "uses:" .github/workflows/ci.yml \| grep -v '@[0-9a-f]\{40\}'` | prints nothing: actions pinned to commits. Dependabot is set up for pip and actions |
-| J1 to J5 | 1 to 2 | N/A | 2026-11-24 | 64447fe | | no records are changed, no model calls, no server. Time is measured: the demo took 6.9 seconds on one core of an Apple laptop |
+| J1 to J5 | 1 to 2 | N/A | 2026-11-24 | 64447fe | | no records are changed, no model calls, no server. Time is measured: the demo took 12.6 seconds of processor time (2026-11-30) of an Apple laptop |
 | K1 to K5 | 1 to 2 | N/A | 2026-11-24 | 64447fe | | Correlate stores nothing and deletes nothing of the user's. K2 and K5 apply from the first release |
 | L1 | 2 | PASS | 2026-11-24 | 64447fe | `pytest tests/test_docs.py` | every test the README and other docs name exists |
-| L2 | 2 | PASS | 2026-11-24 | 64447fe | read of `README.md` | each figure in it was measured here: 13 of 13, 4 of 4, about 7 seconds; the 20-seed figures are in `quality/seed-sweep.md` |
+| L2 | 2 | PASS | 2026-11-30 | v2 | read of `README.md` | figures regenerated on v2: 13 of 13 and 4 of 4 on the demo seed, about 13 seconds of processor time, 30-seed figures from `quality/seed-sweep-v2.md` |
 | L3 | 2 | PASS | 2026-11-24 | 60b7b21 | see C1 | the quick start works from a clean machine and needs no key |
 | L4 | 2 | PASS | 2026-11-24 | 64447fe | `docs/STUDY-FILE.md` against `parse_study` in `src/correlate/config.py` | every field the code reads is in the table, marked required or not, and unknown fields are refused |
 | L5 | 2 | PASS | 2026-11-24 | 64447fe | `pytest tests/test_docs.py::test_every_relative_link_resolves` | every relative link resolves. Outside links: the GitHub links point at the private repository |

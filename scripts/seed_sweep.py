@@ -1,6 +1,6 @@
 """Run the worked example on many seeds and count how often each check passes.
 
-Usage: python scripts/seed_sweep.py [first_seed] [last_seed] > quality/seed-sweep.md
+Usage: python scripts/seed_sweep.py [first_seed] [last_seed] > quality/seed-sweep-v2.md
 
 This is the evidence that the planted answers come back in general, not only on the one seed the demo uses.
 Single-threaded on purpose: set OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1.

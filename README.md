@@ -42,7 +42,7 @@ python3 -m venv .venv
 4 of 4 intervals contain the planted value. A 95% interval misses about one time in twenty, so an occasional miss here is expected.
 ```
 
-Open `correlate-demo/report.html` in a browser. A copy of one run is kept in [docs/example-report.html](docs/example-report.html). It took about 7 seconds on one core of an Apple laptop.
+Open `correlate-demo/report.html` in a browser. A copy of one run is kept in [docs/example-report.html](docs/example-report.html). It took about 13 seconds of processor time on one core of an Apple laptop.
 
 ## Run it on your records
 
@@ -68,7 +68,7 @@ Open `correlate-demo/report.html` in a browser. A copy of one run is kept in [do
 | A payment made after the snapshot is not known at the snapshot: that invoice counts as unpaid | `tests/test_history.py::test_view_holds_nothing_from_after_the_moment`, `tests/test_leakage.py::test_late_invoice_is_counted_from_its_due_date_not_its_payment` |
 | Training labels never look into the test period; snapshots whose outcome window would cross the split are dropped | `tests/test_leakage.py::test_training_labels_never_reach_into_the_test_period` |
 | A study whose last outcome window runs past the data is refused, instead of counting "unknown" as "did not happen" | `tests/test_leakage.py::test_a_horizon_past_the_data_is_refused` |
-| Planted effects are found and placebos are not reported, on the worked example | `tests/test_demo.py::test_every_planted_effect_is_found_and_no_placebo_holds_up`; over 20 seeds in [quality/seed-sweep.md](quality/seed-sweep.md) |
+| Planted effects are found and placebos are not reported, on the worked example | `tests/test_demo.py::test_every_planted_effect_is_found_and_no_placebo_holds_up`; over 30 unused seeds: every planted effect found 30 of 30; intervals contain the planted value 111 of 120; the webinar placebo wrongly got "effect found" in 3 of 30 ([quality/seed-sweep-v2.md](quality/seed-sweep-v2.md)) |
 | A real cause is recovered, and a fake one made by a confounder is not, with refutation tests | `tests/test_causal.py` |
 | Every chart has a title, labelled axes and a caption; the report runs no code | `tests/test_demo.py::test_report_charts_are_all_labelled_and_the_page_runs_no_code` |
 | Intervals allow for the same entity appearing at many moments | `tests/test_stats.py::test_logit_recovers_a_known_slope_with_clustered_errors` |

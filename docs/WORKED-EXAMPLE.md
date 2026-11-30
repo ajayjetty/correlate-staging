@@ -36,9 +36,9 @@ The example was tuned: discounts first depended on logins, and the estimate came
 - **placebo**: nothing planted, and the feature is not reported as a link that held up (for the webinar cause question: no effect found);
 - **covered**: the 95% interval contains the planted value. By design this misses about one time in twenty, so it is measured over many seeds, not demanded on each.
 
-## Over 20 seeds
+## Over 30 unused seeds
 
-`python scripts/seed_sweep.py 1 20` runs the whole example on 20 differently made data sets. Result, kept in [quality/seed-sweep.md](../quality/seed-sweep.md): every found and placebo check passed 20 of 20 times; the intervals contained the planted value 77 of 80 times, close to the 95% a correct interval should give.
+`python scripts/seed_sweep.py 3001 3030` runs the example on 30 made-up data sets whose seeds were not used while building it. Result, in [quality/seed-sweep-v2.md](../quality/seed-sweep-v2.md): planted effects found 30 of 30; intervals contained the planted value 111 of 120 times (92.5%); the webinar placebo was wrongly given "effect found" 3 of 30 times. The demo's own seed is one data set from the same generator.
 
 ## What this does and does not show
 

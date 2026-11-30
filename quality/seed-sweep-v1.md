@@ -1,5 +1,7 @@
 # Seed sweep, seeds 1 to 20
 
+**Superseded.** First example, seeds also used while adjusting it, and two placebos that were copies of each other. Kept as a record. Use `quality/seed-sweep-v2.md`.
+
 Each row is one check from `correlate demo`, run on made-up data built with each seed. Made-up data only.
 
 | Check | Kind | Passed |

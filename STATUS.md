@@ -16,8 +16,8 @@ Working on **V1** only. Every task a build session can do is done. See [VERSIONS
 ## What exists
 
 - The engine (`src/correlate`), the `correlate` command (`demo`, `run`, `check`, `example`, `packs`), the HTML report, the pack boundary.
-- The worked example on made-up data: 13 of 13 found-or-placebo checks on the demo seed; over 20 seeds, found and placebo checks 20 of 20, intervals 77 of 80 ([quality/seed-sweep.md](quality/seed-sweep.md)).
-- 69 tests in about 10 seconds; a break check that breaks the code in 10 places and sees a named test go red each time.
+- The worked example on made-up data: 13 of 13 found-or-placebo checks on the demo seed; over 30 unused seeds: every planted effect found 30 of 30; intervals contain the planted value 111 of 120; the webinar placebo wrongly got "effect found" in 3 of 30 ([quality/seed-sweep-v2.md](quality/seed-sweep-v2.md)).
+- 84 tests in about 50 seconds; a break check that breaks the code in 10 places and sees a named test go red each time.
 - CI green on Python 3.9 and 3.12, plus the README quick start from a clean checkout.
 
 ## Adversarial review, 2026-11-24
@@ -48,9 +48,9 @@ Done: tasks 22 (hazard model, library only, not in the report), 26, 28; `entity.
 4. **Own example, a future leak of another kind: yes.** No activity was recorded in a customer's leaving month, so snapshots off the 30-day grid saw the leaving coming (AUC 0.693 on grid, 0.804 shifted 15 days). Every reported V1 number used the grid, where this cannot enter. Fixed on `v2` (0.725, 0.715).
 5. **V1 crash.** Unused seeds 1001 to 1040 crashed at 1019: `invoiced_amount` was exactly 60 times `seats`. In V1's reports these two placebos are one column, and their "all others held fixed" figures mean little. `v2` names such columns.
 6. **Corrected example, 30 unused seeds:** passes its criteria, two exactly at the limit. Coverage 111 of 120 (92.5%). The webinar placebo was wrongly given "effect found" in 3 of 30: expect about one false cause in ten to twenty questions. Passing the refutation tests did not stop these.
-7. **Numbers affected by 4 and 5:** nothing is public. In the private repository, `main`'s example report, README, seed sweep (20 of 20, 77 of 80) and HAND-TEST figures come from the first example, on seeds also used while adjusting it. HAND-TEST matches `main` and stays right for `main` only; `v2`'s `docs/example-report.html` and docs still show the first example and must be regenerated.
+7. **Numbers affected by 4 and 5:** nothing is public. In the private repository, `main`'s example report, README, seed sweep (20 of 20, 77 of 80) and HAND-TEST figures come from the first example, on seeds also used while adjusting it. HAND-TEST matches `main` and stays right for `main` only; `v2`'s docs were regenerated on 2026-11-30 from the corrected example.
 
-Next: regenerate `v2` docs; 21, 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
+Next: 21, 23, 24, 25, 27, 29, 30, 31, 33; 32 not ticked. Proposed: apply `compare-cut` to pack features; optional dated attributes.
 
 ## How to pick this up
 

@@ -19,3 +19,7 @@ Why: the sweep of unused seeds 1001 to 1040 **crashed at seed 1019** (18 seeds f
 Seeds 3001 to 3030, code frozen at this commit. Passes when: no crash; each planted effect and the discount question "found" in at least 28 of 30; each interval contains its planted value in at least 26 of 30; each placebo not held up in at least 28 of 30; the webinar question not "effect found" in at least 27 of 30. And on the default seed, shifting every snapshot 15 days changes the AUC by less than 0.03.
 
 **Result (code e1070e2, `quality/seed-sweep-v2.md`): passed as written, with two checks exactly at their limit.** No crash. Every planted effect 30 of 30. Coverage 29, 26 (limit 26), 27 and 29 of 30: 111 of 120 in all, 92.5%, a little under 95%. Webinar placebo wrongly "effect found" in 3 of 30 (limit 3). Every other placebo clean. Shift of 15 days: AUC 0.725 to 0.715 (limit 0.03); the first example moved 0.693 to 0.804.
+
+## Task 31, committed before the run (2026-11-30)
+
+Seeds 4001 to 4100, engine and example as at this commit. A measurement: every count is published whatever it is. Read as meeting its claim when: each planted interval covers at least 91 of 100; the webinar placebo is wrongly "effect found" in at most 9 of 100. (A true 95% rate falls outside one bound about 3% of the time; with five such checks, at least one miss by chance alone happens roughly one time in eight.) A crash is a failure and its seed is reported.
