@@ -59,3 +59,9 @@ Made-up data, 3000 rows, one row per entity, 40 data sets each, seeds below. "Co
 40 data sets each, 2000 entities, 12 moments. 23 (seeds 13001): label log-odds -3 + 1.0 x trend, where trend = log((recent-half count + 1) / (earlier-half count + 1)), counts Poisson(3) per half; passes when the mean is within 0.05 of 1.0, covers at least 34 of 40, and a trend with no effect excludes zero at most 5 of 40. 24 (seeds 14001): a feature and the outcome both swing with the calendar month (amplitude 0.8 on the outcome's log-odds), nothing else links them; passes when without the adjustment the feature excludes zero in at least 34 of 40 (the test can fail) and with it at most 5 of 40.
 
 **Results, first run.** Task 23 **passed**: mean 1.002, covers 39 of 40, no effect 1 of 40. Task 24 **passed**: without the month 40 of 40, with it 3 of 40. Library functions only.
+
+**Support tickets, result.** Bias -0.0063 (se 0.0016, 3.9 of them); spread ratio 1.081, under the 1.082 bar by 0.001; coverage 279 of 300 (93.0%), over the 273 bar. By the rule, too-small errors are **not shown**, but the result sits on the line and the first run gave 1.107, so they are not ruled out either. The bias is shown; at about a tenth of one interval's error it is too small to explain 93%. **Coverage stays unresolved, and 95% stays unclaimed.**
+
+## Task 30 on the discount example, committed before the run
+
+Seeds 15001 to 15030. Truth per data set: the generator's own formula on each row (hidden trait included), chance with a discount minus chance without, averaged. Passes when the mean error is within 0.005 and the nominal interval contains the truth in at least 25 of 30. Also published: the V1 regression and weighting figures on the same rows.
