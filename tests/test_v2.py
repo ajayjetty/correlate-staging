@@ -110,3 +110,12 @@ def test_levels_and_doubly_robust_recover_a_planted_effect():
     plain = d.groupby("t")["label"].mean()
     r = doubly_robust(d, "t", [], ["z"])
     assert r["low"] < 0.127 < r["high"] and plain[1.0] - plain[0.0] > r["high"]
+
+
+def test_late_payment_example_repeats_and_uses_only_the_past(tmp_path):
+    from correlate.example_late import make
+
+    study = load_study(make(tmp_path, customers=150))
+    rows = build_panel(study, read_tables(study), []).rows
+    assert rows.groupby("entity")["label"].sum().max() > 1
+    assert (rows.groupby("at")["entity"].nunique() == 150).all()

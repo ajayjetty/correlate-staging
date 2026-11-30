@@ -65,3 +65,9 @@ Made-up data, 3000 rows, one row per entity, 40 data sets each, seeds below. "Co
 ## Task 30 on the discount example, committed before the run
 
 Seeds 15001 to 15030. Truth per data set: the generator's own formula on each row (hidden trait included), chance with a discount minus chance without, averaged. Passes when the mean error is within 0.005 and the nominal interval contains the truth in at least 25 of 30. Also published: the V1 regression and weighting figures on the same rows.
+
+**Task 30 result: passed.** Mean error -0.0003, spread 0.0028; 29 of 30. Regression and weighting did the same on these rows, so the doubly robust figure adds no accuracy here.
+
+## Task 25, late payments, committed before any run
+
+A repeating outcome: an invoice not paid by its due date, dated the day after. Log-odds: -2.5, +0.4 per complaint and +0.6 per earlier late invoice in 90 days; chats are a placebo. No hidden trait. Seeds 16001 to 16100. Passes when: no crash; both effects found in at least 95 of 100; each interval contains its planted value in at least 91 of 100; chats not held up in at least 95 of 100. Coverage here also says whether the 93% appears with nothing hidden; whatever it shows is published.
