@@ -1,4 +1,3 @@
-IN PROGRESS when committed: the seed sweep at the end was still running.
 == hazard_sweep
 mean 0.5722; covered 36 of 40; placebo excluded zero 2 of 40
 PASS
@@ -26,5 +25,24 @@ found {'complaint_count': 100, 'late_invoices': 100} covered {'complaint_count':
 PASS
 == demo
 13 of 13 found-or-placebo checks passed.
-4 of 4 intervals contain the planted value. Intervals miss sometimes: on made-up data they contained the planted value about 93 times in 100.
-== seed sweep 4001-4100
+4 of 4 intervals contain the planted value. Intervals miss sometimes: on made-up data they co| support_ticket_count: planted +0.35, found in the right direction | found | 100 of 100 |
+| support_ticket_count: interval contains +0.35 | covered | 91 of 100 |
+| late_invoices: planted +0.80, found in the right direction | found | 100 of 100 |
+| late_invoices: interval contains +0.80 | covered | 95 of 100 |
+| plan=basic: planted +0.50, found in the right direction | found | 100 of 100 |
+| plan=basic: interval contains +0.50 | covered | 93 of 100 |
+| newsletter_open_count: placebo, must not hold up | placebo | 100 of 100 |
+| webinar_invite_count: placebo, must not hold up | placebo | 100 of 100 |
+| seats: placebo, must not hold up | placebo | 99 of 100 |
+| invoiced_amount: placebo, must not hold up | placebo | 99 of 100 |
+| region=east: placebo, must not hold up | placebo | 76 of 76 |
+| region=north: placebo, must not hold up | placebo | 78 of 78 |
+| region=south: placebo, must not hold up | placebo | 76 of 76 |
+| login_count: moves with a hidden trait, expected lower | found | 100 of 100 |
+| cause discount_offer_count: planted -0.70, effect found | found | 100 of 100 |
+| cause discount_offer_count: interval contains -0.70 | covered | 91 of 100 |
+| cause webinar_invite_count: placebo, no effect planted | placebo | 96 of 100 |
+| region=west: placebo, must not hold up | placebo | 70 of 70 |
+
+== coverage, trait off (scripts/coverage_diagnosis.py 17001 0.0)
+pooled covered 382 of 400; oracle 381 of 400

@@ -88,17 +88,17 @@ Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-pla
 - Golden checks (`quality/golden-2026-12-03.txt`), all as before: hazard 36 of 40; survival 185 of 200; doubly robust 39 and 37 of 40; levels 39 and 37; trend 39 of 40; month 40 then 3; discount 29 of 30; late payments 100, 95, 93, 100; demo 13 of 13. Task 27 still fails, 28 of 40.
 - "Why did the number move?" (`src/correlate/drivers.py`): volume, mix, price, new and lost, each with a bootstrap interval; hand-worked case exact; 4 tests. Library only: not in the report or the command line.
 
-**Running when this was written (results not in this commit):** the 100-seed sweep (seeds 4001 to 4100, the last part of `golden.sh`), and the coverage test with the trait off. If the session ended, rerun them with the commands above.
+**Finished after the handover:** the 100-seed sweep repeated its earlier counts exactly; the trait-off test is above.
 
 **Open:**
-1. Interval coverage about 93% (857 of 920 on unused seeds). Cause not found; 95% is not claimed anywhere on `v2`. Next step: the trait-off test, with its reading fixed in `docs/V2-CRITERIA.md`.
+1. Interval coverage about 93%: **cause found** (hidden trait; 382 of 400 with it off, 381 of 400 with it in the model). Not a bug, so not "fixed": reports now say so. 95% is still not claimed. Proposed: a random-intercept model.
 2. Task 27 failed its bar (owner: keep it or set a new one on fresh seeds).
 3. Task 33 needs a language and a reader (owner).
 4. The planted-answer sweep for why-did-it-move, then the command and report page.
 5. `main` carries wrong claims and figures, listed above; the owner decides whether the hand test uses `main` or `v2`.
 6. My saved notes on this computer still hold the 11-30 no-Actions rule; updating them was refused here.
 
-**Next:** items 1 and 4, then put the V2 library methods in the report.
+**Next:** item 4, then put the V2 library methods in the report.
 
 ## Owner list for V1
 

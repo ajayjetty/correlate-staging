@@ -252,7 +252,7 @@ def render(r: dict) -> str:
 
     h.append(
         "<h2>Limits</h2><ul>"
-        "<li>Intervals are estimate plus or minus 1.96 standard errors. On made-up data with known answers they contained the answer about 93 times in 100, not 95; treat them as slightly too narrow.</li>"
+        "<li>Intervals are estimate plus or minus 1.96 standard errors. On made-up data with known answers they contained the answer about 93 times in 100 when a trait nobody recorded also drove the outcome, and about 95 when nothing was hidden. Treat them as slightly too narrow.</li>"
         "<li>A link found here can come from a cause nobody recorded. Only the cause questions try to rule that out, and only for the confounders named.</li>"
         "<li>Refutation tests can catch some mistakes. Passing them does not prove a cause.</li>"
         "<li>The later period tests whether a pattern repeats in time. It does not test whether it will hold after a change in the business.</li>"
