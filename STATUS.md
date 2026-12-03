@@ -18,7 +18,7 @@ Working on **V1** only. Every task a build session can do is done. See [VERSIONS
 - The engine (`src/correlate`), the `correlate` command (`demo`, `run`, `check`, `example`, `packs`), the HTML report, the pack boundary.
 - The worked example on made-up data: 13 of 13 found-or-placebo checks on the demo seed; over 30 unused seeds: every planted effect found 30 of 30; intervals contain the planted value 111 of 120; the webinar placebo wrongly got "effect found" in 3 of 30 ([quality/seed-sweep-v2.md](quality/seed-sweep-v2.md)).
 - 84 tests in about 50 seconds; a break check that breaks the code in 10 places and sees a named test go red each time.
-- **No GitHub Actions, ever** (owner's permanent rule, 2026-11-30: trigger no workflow, add no workflow file, never turn Actions on, never wait for or cite CI). Checks run on the laptop: `sh scripts/check.sh`, one heavy job at a time, 3 cores, nice 19, 4 GB. Python 3.9 only here; 3.12 is not checked locally.
+- **GitHub Actions (owner, 2026-12-03, replaces the 11-30 ban):** on, and runs on every push; one limit of 2,000 minutes a month across all projects. Push to `main` or a pull request only when a step is finished; branches such as `v2` push freely. Run `sh scripts/check.sh` on the laptop first. Before pushing to `main` or a pull request, run the desk's meter (`OpenJetty-plan/tools/actions-meter.py`); at 1,800 or more, stop and tell the desk. Not yet run from this session: the command was refused here, so the owner or desk runs it before any push to `main`.
 
 ## Adversarial review, 2026-11-24
 
