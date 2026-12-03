@@ -24,9 +24,13 @@ def hidden(seed: int, n: int = 3000) -> np.ndarray:
 
 
 res = {False: [], True: []}
-for seed in range(8001, 8101):
+import sys
+
+FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 8001
+HIDDEN = float(sys.argv[2]) if len(sys.argv) > 2 else 0.6
+for seed in range(FIRST, FIRST + 100):
     with tempfile.TemporaryDirectory() as tmp:
-        study = load_study(example.make(tmp, seed=seed))
+        study = load_study(example.make(tmp, seed=seed, hidden=HIDDEN))
         panel = build_panel(study, read_tables(study), [])
     rows = panel.rows.copy()
     rows["u"] = hidden(seed)[rows["entity"].str[1:].astype(int)]
@@ -48,3 +52,7 @@ for oracle, name in ((False, "as reported"), (True, "oracle: hidden trait in the
         print(
             f"  {k}: bias {est.mean() - true:+.4f} (se {sd / 10:.4f}); spread ratio {sd / se.mean():.3f}; covered {int((abs(est - true) <= 1.96 * se).sum())} of 100"
         )
+
+for oracle in (False, True):
+    a = np.array(res[oracle])
+    print("pooled covered", int(sum((abs(a[:, j, 0] - t) <= 1.96 * a[:, j, 1]).sum() for j, t in enumerate(TERMS.values()))), "of 400")

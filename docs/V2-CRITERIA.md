@@ -73,3 +73,7 @@ Seeds 15001 to 15030. Truth per data set: the generator's own formula on each ro
 A repeating outcome: an invoice not paid by its due date, dated the day after. Log-odds: -2.5, +0.4 per complaint and +0.6 per earlier late invoice in 90 days; chats are a placebo. No hidden trait. Seeds 16001 to 16100. Passes when: no crash; both effects found in at least 95 of 100; each interval contains its planted value in at least 91 of 100; chats not held up in at least 95 of 100. Coverage here also says whether the 93% appears with nothing hidden; whatever it shows is published.
 
 **Task 25 result, first run: passed.** Found 100 and 100 of 100; covered 95 (complaints) and 93 (late invoices); chats clean 100 of 100. Coverage 188 of 200 (94%, standard error about 1.5 points) with nothing hidden fits both 95% and 93%, so it does not settle the shortfall. `make` is library only: there is no command for it yet.
+
+## Coverage cause, committed before the run (2026-12-03)
+
+Test: the same example with the hidden trait set to 0 (`hidden=0.0`), seeds 17001 to 17100, the same coverage script as seeds 8001 to 8100. The hidden trait is the cause if pooled coverage of the four terms is high enough. (A true 95% rate gives 372 or more of 400 about 97% of the time.) Fixed reading: **trait is the cause** if pooled coverage is 372 or more and the tickets spread ratio is under 1.05; **trait is not the cause** if pooled coverage is 371 or less. No fix ships unless it brings unused seeds with the trait back to 372 of 400 or more.

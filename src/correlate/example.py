@@ -34,7 +34,8 @@ def _sig(x):
     return 1 / (1 + np.exp(-x))
 
 
-def make(folder: str | Path, customers: int = 3000, steps: int = 38, seed: int = 11) -> Path:
+def make(folder: str | Path, customers: int = 3000, steps: int = 38, seed: int = 11, hidden: float = 0.6) -> Path:
+    """`hidden` is the hidden trait's effect on leaving; the worked example uses 0.6. Logins still follow the trait."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
@@ -64,7 +65,7 @@ def make(folder: str | Path, customers: int = 3000, steps: int = 38, seed: int =
         tickets90 = window(counts["support_ticket"], k)
         late90 = window(late, k)
         disc90 = window(counts["discount_offer"], k) > 0
-        z = -3.6 + 0.35 * tickets90 + 0.80 * late90 + 0.50 * basic - 0.60 * u - 0.70 * disc90
+        z = -3.6 + 0.35 * tickets90 + 0.80 * late90 + 0.50 * basic - hidden * u - 0.70 * disc90
         go = active & (rng.random(n) < _sig(z))
         for i in np.where(go)[0]:
             churn.append((ids[i], t0 + rng.integers(0, STEP)))
