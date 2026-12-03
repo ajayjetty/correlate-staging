@@ -1,0 +1,15 @@
+== hazard_sweep
+mean 0.5722; covered 36 of 40; placebo excluded zero 2 of 40
+PASS
+== survival_sweep
+covered 185 of 200 PASS
+== effects_sweep
+30 outcome model wrong: truth 0.1270 mean 0.1303 covered 39 of 40 PASS
+30 treatment model wrong: truth 0.1270 mean 0.1303 covered 37 of 40 PASS
+30 both wrong: truth 0.1270 mean 0.2069 covered 0 of 40 PASS
+29 level 1: mean 0.361 covered 39 of 40 PASS
+29 level 2: mean 0.783 covered 37 of 40 PASS
+29 no effect: level 2 called non-zero 1 of 40 PASS
+27 different group found 28 of 40 FAIL
+27 equal groups, none reported 39 of 40 PASS
+== timing_sweep
