@@ -66,9 +66,39 @@ Task 21 done (library only). Task 31 done. **Coverage is not resolved and 95% is
 
 The leaving-month leak itself does not enter `main`'s figures (all on the 30-day grid).
 
-## How to pick this up
+## How to pick this up (handover, 2026-12-03)
 
-Everything is committed and pushed to `ajayjetty/correlate-staging` (private), after every step. Clone it, follow CONTRIBUTING.md, run `pytest`. `sh scripts/check.sh` must pass. The next action is the owner's hand test; after a yes, tag `v0.1.0` (task 20). No task of V2 starts before that.
+**Where:** private repo `ajayjetty/correlate-staging`. Two branches: `main` (V1 hand-test build, frozen at e204e70, do not merge into it) and `v2` (all later work). Everything is committed and pushed.
+
+**Resume:**
+
+```bash
+git clone -b v2 https://github.com/ajayjetty/correlate-staging.git correlate && cd correlate
+python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install -c requirements.lock -e ".[dev]"
+sh scripts/check.sh                                   # lint, format, unused code, all tests, 10 breaks; about 1 minute
+sh scripts/golden.sh > quality/golden-$(date +%F).txt # every planted-answer check, one core; about 40 minutes
+python scripts/coverage_diagnosis.py 17001 0.0        # coverage test with the hidden trait off; about 5 minutes
+python scripts/drivers_sweep.py                       # why-did-it-move planted check; not yet run
+```
+
+Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-plan/tools/actions-meter.py`) and stop at 1,800 minutes. Branch pushes cost nothing.
+
+**Done and proven, on `v2`, 2026-12-03:**
+- `sh scripts/check.sh`: passed in 59 seconds, 10 of 10 breaks caught.
+- Golden checks (`quality/golden-2026-12-03.txt`), all as before: hazard 36 of 40; survival 185 of 200; doubly robust 39 and 37 of 40; levels 39 and 37; trend 39 of 40; month 40 then 3; discount 29 of 30; late payments 100, 95, 93, 100; demo 13 of 13. Task 27 still fails, 28 of 40.
+- "Why did the number move?" (`src/correlate/drivers.py`): volume, mix, price, new and lost, each with a bootstrap interval; hand-worked case exact; 4 tests. Library only: not in the report or the command line.
+
+**Running when this was written (results not in this commit):** the 100-seed sweep (seeds 4001 to 4100, the last part of `golden.sh`), and the coverage test with the trait off. If the session ended, rerun them with the commands above.
+
+**Open:**
+1. Interval coverage about 93% (857 of 920 on unused seeds). Cause not found; 95% is not claimed anywhere on `v2`. Next step: the trait-off test, with its reading fixed in `docs/V2-CRITERIA.md`.
+2. Task 27 failed its bar (owner: keep it or set a new one on fresh seeds).
+3. Task 33 needs a language and a reader (owner).
+4. The planted-answer sweep for why-did-it-move, then the command and report page.
+5. `main` carries wrong claims and figures, listed above; the owner decides whether the hand test uses `main` or `v2`.
+6. My saved notes on this computer still hold the 11-30 no-Actions rule; updating them was refused here.
+
+**Next:** items 1 and 4, then put the V2 library methods in the report.
 
 ## Owner list for V1
 

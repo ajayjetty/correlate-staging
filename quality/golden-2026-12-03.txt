@@ -1,3 +1,4 @@
+IN PROGRESS when committed: the seed sweep at the end was still running.
 == hazard_sweep
 mean 0.5722; covered 36 of 40; placebo excluded zero 2 of 40
 PASS
@@ -16,3 +17,14 @@ covered 185 of 200 PASS
 23 mean 1.002 covered 39 of 40; no effect excluded zero 1 PASS
 24 excluded zero: without 40, with month 3 of 40 PASS
 == discount_sweep
+           dr  regression  weighting
+mean -0.00033    -0.00024   -0.00031
+std   0.00282     0.00279    0.00290
+covered 29 of 30 PASS
+== late_sweep
+found {'complaint_count': 100, 'late_invoices': 100} covered {'complaint_count': 95, 'late_invoices': 93} chat not held up 100 of 100
+PASS
+== demo
+13 of 13 found-or-placebo checks passed.
+4 of 4 intervals contain the planted value. Intervals miss sometimes: on made-up data they contained the planted value about 93 times in 100.
+== seed sweep 4001-4100
