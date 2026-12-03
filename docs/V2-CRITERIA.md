@@ -77,3 +77,14 @@ A repeating outcome: an invoice not paid by its due date, dated the day after. L
 ## Coverage cause, committed before the run (2026-12-03)
 
 Test: the same example with the hidden trait set to 0 (`hidden=0.0`), seeds 17001 to 17100, the same coverage script as seeds 8001 to 8100. The hidden trait is the cause if pooled coverage of the four terms is high enough. (A true 95% rate gives 372 or more of 400 about 97% of the time.) Fixed reading: **trait is the cause** if pooled coverage is 372 or more and the tickets spread ratio is under 1.05; **trait is not the cause** if pooled coverage is 371 or less. No fix ships unless it brings unused seeds with the trait back to 372 of 400 or more.
+
+## "Why did the number move?", committed before any code (2026-12-03)
+
+Input: one row per sale (or cost line): period, segment, units, amount. Split of the change in total amount between two periods into **volume** (total units, at the old average price), **mix** (shares of units moving between segments, at old segment prices), **price** (each segment's price change, at new units), **new and lost** (segments present in one period only). **Chance:** a 95% interval for each part, from 1,000 Poisson bootstrap draws of the sales in each period (each sale counted 0, 1, 2 ... times), so random variation in how many sales arrive is included.
+
+| Check | Passes when |
+|---|---|
+| Hand-worked two-segment case | each part exact to 1e-9; the parts add up to the change exactly |
+| Planted: units +10%, a shift of 10 points of units to the dearer segment, price +5% in one segment, one new and one lost segment (seeds 18001 to 18040, 2,000 sales a period) | each part's interval contains its planted value in at least 34 of 40, and excludes 0 in at least 34 of 40 |
+| Nothing changes (seeds 18501 to 18600, the same process both periods) | the total's interval contains 0 in 90 to 99 of 100; the price part's in 90 to 99 |
+| The interval is not decoration | with half the sales, its width grows by a factor between 1.25 and 1.6 (about the square root of 2), mean over 20 seeds |
