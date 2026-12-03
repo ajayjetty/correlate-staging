@@ -13,3 +13,6 @@ covered 185 of 200 PASS
 27 different group found 28 of 40 FAIL
 27 equal groups, none reported 39 of 40 PASS
 == timing_sweep
+23 mean 1.002 covered 39 of 40; no effect excluded zero 1 PASS
+24 excluded zero: without 40, with month 3 of 40 PASS
+== discount_sweep

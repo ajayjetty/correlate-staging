@@ -1,5 +1,9 @@
-"""docs/V2-CRITERIA.md: is the shortfall bias or too-small errors? Made-up data only."""
+"""docs/V2-CRITERIA.md: is the shortfall bias or too-small errors? Made-up data only.
 
+Usage: python scripts/coverage_diagnosis.py [first_seed] [hidden_effect]
+"""
+
+import sys
 import tempfile
 
 import numpy as np
@@ -24,7 +28,6 @@ def hidden(seed: int, n: int = 3000) -> np.ndarray:
 
 
 res = {False: [], True: []}
-import sys
 
 FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 8001
 HIDDEN = float(sys.argv[2]) if len(sys.argv) > 2 else 0.6
