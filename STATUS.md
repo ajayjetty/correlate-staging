@@ -78,7 +78,7 @@ python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip in
 sh scripts/check.sh                                   # lint, format, unused code, all tests, 10 breaks; about 1 minute
 sh scripts/golden.sh > quality/golden-$(date +%F).txt # every planted-answer check, one core; about 40 minutes
 python scripts/coverage_diagnosis.py 17001 0.0        # coverage test with the hidden trait off; about 5 minutes
-python scripts/drivers_sweep.py                       # why-did-it-move planted check; not yet run
+python scripts/drivers_sweep.py 18701                 # why-did-it-move corrected checks; about 10 minutes
 ```
 
 Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-plan/tools/actions-meter.py`) and stop at 1,800 minutes. Branch pushes cost nothing.
@@ -94,11 +94,11 @@ Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-pla
 1. Interval coverage about 93%: **cause found** (hidden trait; 382 of 400 with it off, 381 of 400 with it in the model). Not a bug, so not "fixed": reports now say so. 95% is still not claimed. Proposed: a random-intercept model.
 2. Task 27 failed its bar (owner: keep it or set a new one on fresh seeds).
 3. Task 33 needs a language and a reader (owner).
-4. The planted-answer sweep for why-did-it-move, then the command and report page.
+4. Why-did-it-move: **planted checks pass** after one correction made in the open (first run failed two checks that were wrong in themselves; corrected checks passed on unused seeds: 97 and 94 of 100, width ratio 1.41). Command `correlate why-moved` added and tested. No report page yet; not checked on real records.
 5. `main` carries wrong claims and figures, listed above; the owner decides whether the hand test uses `main` or `v2`.
 6. My saved notes on this computer still hold the 11-30 no-Actions rule; updating them was refused here.
 
-**Next:** item 4, then put the V2 library methods in the report.
+**Next:** a report page for why-moved, then put the V2 library methods in the report.
 
 ## Owner list for V1
 
