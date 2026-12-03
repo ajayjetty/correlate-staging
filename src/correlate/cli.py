@@ -82,6 +82,32 @@ def cmd_compare_cut(a) -> int:
     return 0
 
 
+def cmd_why_moved(a) -> int:
+    from .drivers import PARTS, why_moved
+
+    path = Path(a.sales)
+    if not path.is_file():
+        raise StudyError(f"file not found: {path}")
+    sales = pd.read_csv(path, dtype={a.period: str, a.segment: str}, encoding="utf-8-sig")
+    cols = {a.period: "period", a.segment: "segment", a.units: "units", a.amount: "amount"}
+    missing = [c for c in cols if c not in sales.columns]
+    if missing:
+        raise StudyError(f"{path.name}: column(s) not found: {', '.join(missing)}. Columns are: {', '.join(sales.columns)}")
+    sales = sales[list(cols)].rename(columns=cols)
+    for c in ("units", "amount"):
+        sales[c] = pd.to_numeric(sales[c], errors="coerce")
+        if sales[c].isna().any():
+            raise StudyError(f"{path.name}: {int(sales[c].isna().sum())} value(s) in the {c} column are not numbers")
+    r = why_moved(sales, a.before, a.after, seed=a.seed)
+    print(f"Change from {a.before} to {a.after}: {r['change']['value']:+,.2f}  ({r['sales']['before']} and {r['sales']['after']} rows)")
+    for part in PARTS:
+        x = r[part]
+        note = "could be chance" if x["could_be_chance"] else "more than chance"
+        print(f"  {part:13s} {x['value']:+14,.2f}   interval {x['low']:+,.2f} to {x['high']:+,.2f}   {note}")
+    print("These parts describe what was sold. They do not say why prices, volumes or mix changed.")
+    return 0
+
+
 def cmd_example(a) -> int:
     path = example.make(_folder(a.folder), customers=a.customers, seed=a.seed)
     print(f"Made-up data and study file written: {path}")
@@ -146,6 +172,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("full", help="study file on all records, prepared the same way")
     p.add_argument("--cut", required=True, help="the early export's date, YYYY-MM-DD")
     p.set_defaults(fn=cmd_compare_cut)
+    p = sub.add_parser("why-moved", help="split a change in revenue or cost into volume, mix, price and new or lost segments")
+    p.add_argument("sales", help="CSV with one row per sale or cost line")
+    p.add_argument("--before", required=True, help="the earlier period, as written in the period column")
+    p.add_argument("--after", required=True, help="the later period")
+    p.add_argument("--period", default="period", help="period column (default: period)")
+    p.add_argument("--segment", default="segment", help="segment column, for example product (default: segment)")
+    p.add_argument("--units", default="units", help="units column (default: units)")
+    p.add_argument("--amount", default="amount", help="amount column, revenue or cost (default: amount)")
+    p.add_argument("--seed", type=int, default=7)
+    p.set_defaults(fn=cmd_why_moved)
     p = sub.add_parser("packs", help="list installed analysis packs")
     p.set_defaults(fn=cmd_packs)
     a = ap.parse_args(argv)

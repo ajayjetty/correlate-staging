@@ -46,3 +46,31 @@ def test_a_price_rise_is_found_and_no_change_could_be_chance():
     assert not up["price"]["could_be_chance"] and up["price"]["value"] > 0
     flat = why_moved(pd.concat([sales("q1", 1.0), sales("q2", 1.0)]), "q1", "q2", draws=300)
     assert flat["price"]["could_be_chance"]
+
+
+def test_the_command_splits_a_csv_and_names_missing_columns(tmp_path, capsys):
+    from correlate.cli import main
+
+    rows = [("Q1", "a", 10, 20), ("Q1", "b", 10, 40), ("Q2", "a", 10, 20), ("Q2", "b", 20, 100)] * 30
+    pd.DataFrame(rows, columns=["quarter", "product", "qty", "revenue"]).to_csv(tmp_path / "s.csv", index=False)
+    args = [
+        "why-moved",
+        str(tmp_path / "s.csv"),
+        "--before",
+        "Q1",
+        "--after",
+        "Q2",
+        "--period",
+        "quarter",
+        "--segment",
+        "product",
+        "--units",
+        "qty",
+        "--amount",
+        "revenue",
+    ]
+    assert main(args) == 0
+    out = capsys.readouterr().out
+    assert "+1,800.00" in out and "volume" in out and "+900.00" in out and "do not say why" in out
+    assert main(args[:6]) == 2
+    assert "Columns are: quarter, product, qty, revenue" in capsys.readouterr().err

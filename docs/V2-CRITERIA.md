@@ -96,3 +96,5 @@ Input: one row per sale (or cost line): period, segment, units, amount. Split of
 ### Corrected checks, committed before running them on unused seeds 18701 to 18800
 
 Sales a period drawn as Poisson(2000) (Poisson(1000) for the half case). No change: total's interval contains 0 in 90 to 99 of 100, and price's in 90 to 99. Width relative to the before-period total, at half the sales, over 20 of those seeds: ratio between 1.25 and 1.6. Also published: the first run's fixed-count case, unchanged.
+
+**Corrected checks, result (seeds 18701 to 18800): passed.** No change: total contains 0 in 97 of 100, price in 94. Relative width at half the sales: 1.409. With the planted recovery from the first run, the split meets every check, after one correction made in the open.
