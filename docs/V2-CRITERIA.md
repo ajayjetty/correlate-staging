@@ -112,3 +112,5 @@ Daily series (spend, sales, counts). Each day is compared with the same weekday 
 | Uses only the past | a test: changing every day after day d leaves the flags up to d unchanged |
 
 **Row 7, first run (seeds 19001 to 19020): FAILED.** False flags 17.2 per 1,000 clean days (bar 2). Spikes of 8 caught 92.3%; spikes of 3, 25.4%; level shifts within 3 days 394 of 400. Cause: the spread came from 8 values, so it is often far too small. Change: the spread now uses all 56 past days, each against its own weekday's median. Same bars, rerun on unused seeds 19101 to 19120; the first run stands as a failure.
+
+**Row 7, second run (seeds 19101 to 19120): FAILED.** False flags 2.57 per 1,000 (bar 2). Spikes of 8 caught 98.5%; spikes of 3, 18.6%; shifts within 3 days 390 of 400. Cause: weekdays run at different levels, so one pooled spread is too small for the busy days. Change: deviations are pooled as proportions of each day's usual value, then scaled back. Third run on unused seeds 19201 to 19220; both earlier runs stand as failures.

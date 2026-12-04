@@ -27,8 +27,12 @@ def flag(series: pd.Series, weeks: int = WEEKS, limit: float = LIMIT) -> pd.Data
     base = np.median(past, axis=1)
     # The spread comes from every day of the last `weeks` weeks, each against its own weekday's median, so 7 x `weeks`
     # values rather than `weeks`. A spread from 8 values alone is so noisy that a clean series is flagged far too often.
-    dev = np.abs(past - base[:, None])
-    spread = np.array([SCALE * np.median(dev[max(0, i - 6) : i + 1]) if i >= 6 else SCALE * np.median(dev[: i + 1]) for i in range(len(now))])
+    # Deviations are pooled as proportions of each day's usual value, because busy weekdays vary more in amount.
+    if (base <= 0).any():
+        raise StudyError("anomalies: needs values above zero (amounts or counts), because spread is measured in proportions")
+    dev = np.abs(past / base[:, None] - 1)
+    rel = np.array([SCALE * np.median(dev[max(0, i - 6) : i + 1]) for i in range(len(now))])
+    spread = rel * base
     with np.errstate(divide="ignore", invalid="ignore"):
         z = np.where(spread > 0, (now - base) / spread, np.where(now == base, 0.0, np.inf * np.sign(now - base)))
     return pd.DataFrame({"value": now, "usual": base, "spread": spread, "score": z, "flagged": np.abs(z) > limit}, index=s.index[7 * weeks :])
