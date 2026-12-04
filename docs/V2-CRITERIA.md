@@ -98,3 +98,15 @@ Input: one row per sale (or cost line): period, segment, units, amount. Split of
 Sales a period drawn as Poisson(2000) (Poisson(1000) for the half case). No change: total's interval contains 0 in 90 to 99 of 100, and price's in 90 to 99. Width relative to the before-period total, at half the sales, over 20 of those seeds: ratio between 1.25 and 1.6. Also published: the first run's fixed-count case, unchanged.
 
 **Corrected checks, result (seeds 18701 to 18800): passed.** No change: total contains 0 in 97 of 100, price in 94. Relative width at half the sales: 1.409. With the planted recovery from the first run, the split meets every check, after one correction made in the open.
+
+## Row 7, anomaly detection, committed before any code (2026-12-04)
+
+Daily series (spend, sales, counts). Each day is compared with the same weekday in the 8 weeks before it: median, and spread = 1.4826 x median absolute deviation. A day is flagged when it sits more than 5 spreads away (or the spread is 0 and it differs). Only past days are used; the first 8 weeks are not judged. Made-up series: 400 days, level 1,000, weekly pattern, noise 5%, 20 series per data set, seeds 19001 to 19020.
+
+| Check | Passes when |
+|---|---|
+| Clean series (no anomaly) | false flags at most 2 per 1,000 judged days |
+| Planted single-day spikes and drops of 8 noise widths, 10 per series | at least 90% flagged on their day |
+| Planted spikes of 3 noise widths | published, no bar (expected to be missed often: the method is built for clear breaks) |
+| A permanent level shift of 30% | flagged within 3 days of the shift in at least 90% of series; after 8 weeks it is the new normal (published) |
+| Uses only the past | a test: changing every day after day d leaves the flags up to d unchanged |
