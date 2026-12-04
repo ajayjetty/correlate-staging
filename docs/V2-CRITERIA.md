@@ -131,3 +131,15 @@ Daily series (spend, sales, counts). Each day is compared with the same weekday 
 | Hand-worked 2 x 2 case | exact |
 
 **Row 8, first run: passed.** Test with lift 97; no lift 96; promotion +8% 96; promotion none 95 (each of 100); drifting stores caught by the pre-period check 89 of 100. Week numbering: the promotion starts at period index 12, the 13th week.
+
+## Row 10, segments and lifetime value, committed before any code (2026-12-04)
+
+Repeat buying as in Fader, Hardie and Lee (2005), "BG/NBD": each customer buys at a rate drawn from a gamma (r, alpha) and may stop for good after each purchase with a chance drawn from a beta (a, b). Spend per purchase as in the gamma-gamma model (Fader, Hardie 2013 note): p, q, gamma. Fitted by maximum likelihood on the first 52 weeks; judged on the next 26. Made-up data from that same process: 3,000 customers, r 0.25, alpha 4, a 0.8, b 2.5, p 6, q 4, gamma 15, seeds 21001 to 21100.
+
+| Check | Passes when |
+|---|---|
+| Parameters r, alpha, a, b (100 seeds) | each 95% interval (from the curvature of the likelihood) contains the true value in 88 to 99 of 100 |
+| Purchases in the next 26 weeks, summed over customers | within 5% of what happened in at least 90 of 100 |
+| Who is worth the most | the top 10% by predicted value hold at least 90% of the share of next-26-week spend that the top 10% by true expected value hold, in at least 90 of 100 |
+| Hand-worked: a customer with no repeat purchase | chance still active is 1 |
+| Uses only the past | changing purchases after week 52 does not change any prediction |
