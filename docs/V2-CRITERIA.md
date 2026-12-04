@@ -143,3 +143,5 @@ Repeat buying as in Fader, Hardie and Lee (2005), "BG/NBD": each customer buys a
 | Who is worth the most | the top 10% by predicted value hold at least 90% of the share of next-26-week spend that the top 10% by true expected value hold, in at least 90 of 100 |
 | Hand-worked: a customer with no repeat purchase | chance still active is 1 |
 | Uses only the past | changing purchases after week 52 does not change any prediction |
+
+**Row 10, first run (seeds 21001 to 21100): FAILED.** Intervals contain the true r, alpha, a, b in 95, 90, 94, 98 of 100; the top 10% passed 100 of 100; but the summed next-26-week purchases were within 5% in only 78 of 100 (bar 90). Diagnosis, after the run, on seeds 21201 to 21230: is the fitted model off (bias in the ratio), or would even the true model miss 5% that often (the bar asks too much)?
