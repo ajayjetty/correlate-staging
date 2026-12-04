@@ -19,6 +19,7 @@ from importlib.metadata import entry_points
 import numpy as np
 import pandas as pd
 
+from . import __version__
 from .config import StudyError
 from .features import FeatureBuilder
 
@@ -30,6 +31,7 @@ class Pack:
     name: str
     describe: str
     builders: tuple[FeatureBuilder, ...] = field(default_factory=tuple)
+    engines: tuple[str, ...] = ()  # Correlate versions it works with, as "0.1"; empty means it does not say
 
 
 def _entry_points():
@@ -57,6 +59,8 @@ def load(names: tuple[str, ...], registry: dict[str, Pack] | None = None) -> lis
             raise StudyError(f"pack '{name}' is not installed. Installed packs: {', '.join(have) or 'none'}")
         if not isinstance(pack, Pack):
             raise StudyError(f"pack '{name}' does not point at a correlate.packs.Pack object")
+        if pack.engines and __version__.rsplit(".", 1)[0] not in pack.engines:
+            raise StudyError(f"pack '{name}' works with Correlate {', '.join(pack.engines)}, and this is {__version__}. Install a matching version of either")
         found.append(pack)
     return found
 

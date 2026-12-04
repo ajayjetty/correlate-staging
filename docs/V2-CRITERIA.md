@@ -251,3 +251,7 @@ Tasks 21 to 24, 29 and 30 move from library functions into the report. Existing 
 Passes when, on the worked example: nothing is listed on the clean records (seeds 34001 to 34005); and each of these, planted alone, is listed with its count and nothing else is: repeated invoices, repeated outcomes, ten days with no events at all, a placeholder start date shared by a third of entities, events before the entity started, events after a once-only outcome, invoices of zero or less. Nothing is changed or removed, and no result changes.
 
 **Task 48, first run: passed.** Clean records list nothing on 5 seeds; each of the 7 planted problems is listed alone (`tests/test_records.py`).
+
+## Tasks 39 and 40, the setup page, committed before any code (2026-12-04)
+
+`correlate setup <folder>` serves a page on this computer only. Passes when: on the worked example's CSV files, with no file or column renamed, the page's own suggestions need no correction to give a study that `correlate check` accepts and whose planted effects come back (13 of 13); with every column and file renamed to meaningless names the column suggestions are the same (they come from types and values, never from words); a wrong choice gives the plain error on the page and keeps what was filled in; an existing study file is never replaced without a tick; a request without the page's own key, or from another site's name, is refused; the page works with no scripts, has a label on every field, and does not run off a phone-width screen.

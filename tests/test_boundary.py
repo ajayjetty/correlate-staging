@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from correlate import packs
+from correlate import __version__, packs
 from correlate.config import StudyError, load_study
 from correlate.features import FeatureBuilder
 from correlate.history import read_tables
@@ -86,6 +86,13 @@ def test_a_pack_column_without_its_prefix_is_refused(tmp_path):
 def test_a_missing_pack_is_named():
     with pytest.raises(StudyError, match="pack 'retail' is not installed"):
         packs.load(("retail",), {})
+
+
+def test_a_pack_for_another_version_is_refused():
+    fits, other = (packs.Pack("demo", "x", (), engines=(v,)) for v in (__version__.rsplit(".", 1)[0], "99.0"))
+    assert packs.load(("demo",), {"demo": fits}) == [fits]
+    with pytest.raises(StudyError, match=f"works with Correlate 99.0, and this is {__version__}"):
+        packs.load(("demo",), {"demo": other})
 
 
 def test_the_pack_example_in_the_docs_runs(tmp_path):

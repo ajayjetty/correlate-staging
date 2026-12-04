@@ -53,7 +53,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [ ] **41.** Guide: exporting from common systems (spreadsheets, CRMs, billing) to the shapes Correlate reads. *Proof:* each walk-through runs on made-up files.
 - [ ] **42.** The pack kit: a template repository and a test harness a pack runs against. *Proof:* the kit's own tests.
 - [ ] **43.** The first closed pack, in the private repository. *Proof:* passes the boundary tests.
-- [ ] **44.** Pack version checks: a pack states the engine versions it works with. *Proof:* test.
+- [x] **44.** Pack version checks: a pack states the engine versions it works with. *Proof:* `tests/test_boundary.py::test_a_pack_for_another_version_is_refused`.
 - [ ] **45.** OWNER: run on real records. *Proof:* owner's notes in `KNOWN_ISSUES.md`.
 - [ ] **46.** Fix what the owner's run found. *Proof:* a test per finding.
 - [ ] **47.** Performance page in the docs with the method. *Proof:* figures reproduced by a script.
