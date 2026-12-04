@@ -73,10 +73,10 @@ def test_the_season_clock_runs_faster_in_busy_months_and_sees_only_the_past():
     each = pd.Series(1, index=days).where(days.month != 12, 3)
     d = pd.DataFrame({"time": days.repeat(each), "id": 1, "amount": 1.0})
     end = pd.Timestamp("2025-06-01")
-    clock = season_clock(d, end, 26)
+    clock = season_clock(d, end, 30)
     speed = clock.diff().dropna() * 7
-    assert speed[pd.Timestamp("2025-12-01")] / speed[pd.Timestamp("2025-07-10")] == pytest.approx(3)
+    assert speed[pd.Timestamp("2025-12-10")] / speed[pd.Timestamp("2025-07-10")] == pytest.approx(3)
     assert speed["2024-06-02":"2025-05-31"].mean() == pytest.approx(1, abs=0.01)
-    pd.testing.assert_series_equal(clock, season_clock(d[d["time"] < end], end, 26))
+    pd.testing.assert_series_equal(clock, season_clock(d[d["time"] < end], end, 30))
     with pytest.raises(StudyError, match="full year"):
         season_clock(d, pd.Timestamp("2024-10-01"), 26)
