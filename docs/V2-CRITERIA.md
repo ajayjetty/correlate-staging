@@ -216,3 +216,5 @@ Changed after looking at the practice year, and only there:
 | 10 | With `--season`: the range for purchases and the range for spend contain what happened; the average miss is below "same as the last 26 weeks"; the top tenth holds more later spend than ranking by all past spend and by the last 26 weeks' spend, both 95% ranges above 0 | Both totals **missed**, miss 1.104 against 1.365, ranking gain -0.001 to +0.024 |
 
 Practice says rows 7 and 10 are likely to fail at least one mark. The marks are what the tool would have to do to be worth trusting on a shop like this, so they are not lowered to fit.
+
+**Row 8, test result on a real randomised trial, first run: passed.** Free care 3.66 doctor visits a year (1,762 people), paying 2.59 (3,532): -1.07, range -1.30 to -0.84. Random halves of the free group: the range contains 0 in 940 of 1,000. Limits as stated above: people are inferred from neighbouring rows, families count as separate people, and the direction was known beforehand. The promotion half stays blocked on data.
