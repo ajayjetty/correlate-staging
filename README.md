@@ -39,7 +39,7 @@ python3 -m venv .venv
 
 ```text
 13 of 13 found-or-placebo checks passed.
-4 of 4 intervals contain the planted value. Intervals miss sometimes: on made-up data they contained the planted value about 93 times in 100.
+4 of 4 intervals contain the planted value. Intervals miss sometimes: on made-up data they contained the planted value about 94 times in 100.
 ```
 
 Open `correlate-demo/report.html` in a browser. A copy of one run is kept in [docs/example-report.html](docs/example-report.html). It took about 13 seconds of processor time on one core of an Apple laptop.

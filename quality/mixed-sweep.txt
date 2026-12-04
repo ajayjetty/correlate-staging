@@ -1,0 +1,12 @@
+right model: mean 0.4959 (0.5), covered 37 of 40, spread 0.987 (1); plain mean 0.4182
+plain: covered 1142 of 1200
+  support_ticket_count: bias -0.0038 (se 0.0015); covered 289; excludes 0 in 300; width 1.000 of plain
+  late_invoices: bias -0.0091 (se 0.0026); covered 281; excludes 0 in 300; width 1.000 of plain
+  plan=basic: bias -0.0215 (se 0.0035); covered 283; excludes 0 in 300; width 1.000 of plain
+  discount (cause): bias +0.0032 (se 0.0037); covered 289; excludes 0 in 300; width 1.000 of plain
+random intercept: covered 1143 of 1200
+  support_ticket_count: bias -0.0035 (se 0.0015); covered 290; excludes 0 in 300; width 1.007 of plain
+  late_invoices: bias -0.0084 (se 0.0026); covered 281; excludes 0 in 300; width 1.010 of plain
+  plan=basic: bias -0.0208 (se 0.0036); covered 283; excludes 0 in 300; width 1.011 of plain
+  discount (cause): bias +0.0018 (se 0.0037); covered 289; excludes 0 in 300; width 1.002 of plain
+unseen spread: median 0.000; under 0.05 in 458 of 600
