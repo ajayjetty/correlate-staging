@@ -164,3 +164,16 @@ A new optional `readings` table (id, time, sensor, value) gives, per sensor, the
 | Uses only the past | the delete-the-future test passes with readings included |
 
 **Row 12, first run (seeds 22001 to 22050): passed.** vibration_mean and temperature_change held up, higher, 50 of 50 each; humidity_mean and humidity_change clean 50 of 50 each; ranking the top 10% caught 0.997 of what ranking by the true chance catches. The past-only test passes and is one of the breaks.
+
+## Random intercept, committed before any code (2026-12-04)
+
+The proposed answer to the 93% coverage: a logistic model with one unseen, normally distributed level per entity, summed over by Gauss-Hermite quadrature, with errors from the curvature of its likelihood. Compared on the same rows with the model now reported. The earlier bar (372 of 400, 93.0%) is too easy: a model that truly covers 93.2% clears it more than half the time. So 300 unused seeds and 1,200 intervals here.
+
+| Check | Passes when |
+|---|---|
+| The model is right: 1,000 entities, 8 rows each, log-odds -1 + 0.5 x + level (spread 1), seeds 24001 to 24040 | mean estimate within 0.02 of 0.5; contains it in at least 34 of 40; the plain model's mean is off by more than 0.05 (the test can fail) |
+| The worked example, hidden trait on, seeds 23001 to 23300, the four terms of the coverage script | intervals contain the planted values at least 1,126 of 1,200 times (a true 95% does so about 97% of the time; a true 93.2% about 18%) |
+| It still finds things | each of the four terms excludes 0 in at least 285 of 300 |
+| Published, no bar | the plain model's count on the same seeds, each term's bias, and the mean interval width against the plain one |
+
+If the second check fails the model does not go into the report, and the reports keep saying the intervals are slightly too narrow.
