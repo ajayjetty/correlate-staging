@@ -74,3 +74,13 @@ def test_the_command_splits_a_csv_and_names_missing_columns(tmp_path, capsys):
     assert "+1,800.00" in out and "volume" in out and "+900.00" in out and "do not say why" in out
     assert main(args[:6]) == 2
     assert "Columns are: quarter, product, qty, revenue" in capsys.readouterr().err
+
+
+def test_the_report_page_is_labelled_and_runs_no_code(tmp_path):
+    from correlate.cli import main
+
+    rows = [("Q1", "a", 10, 20), ("Q1", "b", 10, 40), ("Q2", "a", 10, 20), ("Q2", "b", 20, 100)] * 30
+    pd.DataFrame(rows, columns=["period", "segment", "units", "amount"]).to_csv(tmp_path / "s.csv", index=False)
+    assert main(["why-moved", str(tmp_path / "s.csv"), "--before", "Q1", "--after", "Q2", "--out", str(tmp_path / "o")]) == 0
+    html = (tmp_path / "o" / "why-moved.html").read_text()
+    assert "<script" not in html and "<figcaption>" in html and 'aria-label="' in html and "do not say why" in html

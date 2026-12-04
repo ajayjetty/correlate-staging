@@ -105,6 +105,14 @@ def cmd_why_moved(a) -> int:
         note = "could be chance" if x["could_be_chance"] else "more than chance"
         print(f"  {part:13s} {x['value']:+14,.2f}   interval {x['low']:+,.2f} to {x['high']:+,.2f}   {note}")
     print("These parts describe what was sold. They do not say why prices, volumes or mix changed.")
+    if a.out:
+        from .pages import why_moved_page
+
+        out = _folder(a.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "why-moved.html").write_text(why_moved_page(r, a.before, a.after), encoding="utf-8")
+        (out / "why-moved.json").write_text(json.dumps(r, indent=2) + "\n", encoding="utf-8")
+        print(f"Report: {out / 'why-moved.html'}")
     return 0
 
 
@@ -181,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--units", default="units", help="units column (default: units)")
     p.add_argument("--amount", default="amount", help="amount column, revenue or cost (default: amount)")
     p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--out", help="folder for a report page and a results file")
     p.set_defaults(fn=cmd_why_moved)
     p = sub.add_parser("packs", help="list installed analysis packs")
     p.set_defaults(fn=cmd_packs)
