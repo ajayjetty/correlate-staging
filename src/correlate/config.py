@@ -19,8 +19,20 @@ class StudyError(ValueError):
 
 
 @dataclass(frozen=True)
+class Query:
+    """A read-only query on a local SQLite database, used in place of a CSV file."""
+
+    database: Path
+    sql: str
+
+    @property
+    def name(self) -> str:
+        return f"query on {self.database.name}"
+
+
+@dataclass(frozen=True)
 class EntityTable:
-    file: Path
+    file: Path | Query
     id: str
     start: str
     attributes: dict[str, str]  # column -> "number" or "category"
@@ -29,7 +41,7 @@ class EntityTable:
 
 @dataclass(frozen=True)
 class EventTable:
-    file: Path
+    file: Path | Query
     id: str
     time: str
     kind: str
@@ -37,7 +49,7 @@ class EventTable:
 
 @dataclass(frozen=True)
 class ReadingTable:
-    file: Path
+    file: Path | Query
     id: str
     time: str
     sensor: str
@@ -46,7 +58,7 @@ class ReadingTable:
 
 @dataclass(frozen=True)
 class InvoiceTable:
-    file: Path
+    file: Path | Query
     id: str
     due: str
     paid: str
@@ -55,7 +67,7 @@ class InvoiceTable:
 
 @dataclass(frozen=True)
 class Outcome:
-    file: Path
+    file: Path | Query
     id: str
     time: str
     label: str
@@ -133,6 +145,16 @@ def _file(folder: Path, value: Any, where: str) -> Path:
     return p
 
 
+def _source(raw: dict, folder: Path, table: dict, where: str) -> Path | Query:
+    if "query" not in table:
+        return _file(folder, _need(table, "file", where), f"{where}.file")
+    if "file" in table:
+        raise StudyError(f"{where}: give 'file' or 'query', not both")
+    if not isinstance(table["query"], str):
+        raise StudyError(f"{where}.query: must be text")
+    return Query(_file(folder, _need(raw, "database", "study"), "database"), table["query"])
+
+
 def load_study(path: str | Path) -> Study:
     path = Path(path).resolve()
     if not path.is_file():
@@ -147,7 +169,7 @@ def load_study(path: str | Path) -> Study:
 def parse_study(raw: dict, folder: Path) -> Study:
     if not isinstance(raw, dict):
         raise StudyError("the study file must hold one JSON object")
-    known = {"name", "entity", "events", "invoices", "outcome", "snapshots", "split", "causes", "packs", "seed", "readings"}
+    known = {"name", "entity", "events", "invoices", "outcome", "snapshots", "split", "causes", "packs", "seed", "readings", "database"}
     unknown = sorted(set(raw) - known)
     if unknown:
         raise StudyError(f"unknown field(s) in the study file: {', '.join(unknown)}")
@@ -160,21 +182,17 @@ def parse_study(raw: dict, folder: Path) -> Study:
     tenure = e.get("tenure", True)
     if not isinstance(tenure, bool):
         raise StudyError("entity.tenure: must be true or false")
-    entity = EntityTable(
-        _file(folder, _need(e, "file", "entity"), "entity.file"), _need(e, "id", "entity"), _need(e, "start", "entity"), dict(attributes), tenure
-    )
+    entity = EntityTable(_source(raw, folder, e, "entity"), _need(e, "id", "entity"), _need(e, "start", "entity"), dict(attributes), tenure)
 
     events = None
     if "events" in raw:
         ev = _obj(raw["events"], "events")
-        events = EventTable(
-            _file(folder, _need(ev, "file", "events"), "events.file"), ev.get("id", entity.id), _need(ev, "time", "events"), _need(ev, "kind", "events")
-        )
+        events = EventTable(_source(raw, folder, ev, "events"), ev.get("id", entity.id), _need(ev, "time", "events"), _need(ev, "kind", "events"))
     invoices = None
     if "invoices" in raw:
         iv = _obj(raw["invoices"], "invoices")
         invoices = InvoiceTable(
-            _file(folder, _need(iv, "file", "invoices"), "invoices.file"),
+            _source(raw, folder, iv, "invoices"),
             iv.get("id", entity.id),
             _need(iv, "due", "invoices"),
             _need(iv, "paid", "invoices"),
@@ -185,7 +203,7 @@ def parse_study(raw: dict, folder: Path) -> Study:
     if "readings" in raw:
         rd = _obj(raw["readings"], "readings")
         readings = ReadingTable(
-            _file(folder, _need(rd, "file", "readings"), "readings.file"),
+            _source(raw, folder, rd, "readings"),
             rd.get("id", entity.id),
             _need(rd, "time", "readings"),
             _need(rd, "sensor", "readings"),
@@ -197,7 +215,7 @@ def parse_study(raw: dict, folder: Path) -> Study:
     if not isinstance(repeats, bool):
         raise StudyError("outcome.repeats: must be true or false")
     outcome = Outcome(
-        _file(folder, _need(o, "file", "outcome"), "outcome.file"),
+        _source(raw, folder, o, "outcome"),
         o.get("id", entity.id),
         _need(o, "time", "outcome"),
         str(_need(o, "label", "outcome")),

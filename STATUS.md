@@ -130,7 +130,9 @@ UCI Online Retail II, 2009 to 2011. Details and what was not fresh: end of `docs
 
 **Done 2026-12-04:** tasks 21 to 24, 29 and 30 are in the main report, with the real-data results above stated as measured (`scripts/report_sweep.py`, passed). Old figures unchanged. Group differences (task 27) stay out: that check failed.
 
-**Next:** task 37, read from a local database with a read-only query (no new software needed). Rows 7 and 10 need a different real data set before any new attempt counts. Merging `v2` into the hand-test `main` is the owner's.
+**Also done:** task 32 (17 of 17 deliberate breaks caught) and task 37 (tables from a local SQLite database, read-only). 127 tests.
+
+**Next:** the first V3 task that needs no new software (36, Parquet, needs an install). Rows 7 and 10 need a different real data set before any new attempt counts. Merging `v2` into the hand-test `main` is the owner's.
 
 ## Owner list for V1
 

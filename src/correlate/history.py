@@ -7,11 +7,14 @@ never given one.
 
 from __future__ import annotations
 
+import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
+from pathlib import Path
 
 import pandas as pd
 
-from .config import Study, StudyError
+from .config import Query, Study, StudyError
 
 
 @dataclass(frozen=True)
@@ -23,9 +26,31 @@ class Tables:
     readings: pd.DataFrame | None = None  # columns: id, time, sensor, value
 
 
-def _read(path, cols: list[str], what: str) -> pd.DataFrame:
+def _only_reading(action: int, *_args) -> int:
+    allowed = (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE)
+    return sqlite3.SQLITE_OK if action in allowed else sqlite3.SQLITE_DENY
+
+
+def _run_query(q: Query, what: str) -> pd.DataFrame:
+    """The rows as text, as a CSV would give them. The database is opened read-only, and anything but reading is refused
+    (opening it read-only does not by itself stop a query from attaching and creating another file)."""
     try:
-        df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+        with closing(sqlite3.connect(f"{q.database.as_uri()}?mode=ro", uri=True)) as con:
+            con.set_authorizer(_only_reading)
+            cur = con.execute(q.sql)
+            if cur.description is None:
+                raise StudyError(f"{what} ({q.name}): the query gives no rows or columns. It must be one SELECT")
+            rows, cols = cur.fetchall(), [c[0] for c in cur.description]
+    except (sqlite3.Error, sqlite3.Warning) as e:
+        raise StudyError(f"{what} ({q.name}): the query could not be run ({e}). Only reading is allowed, with one SELECT") from e
+    if any(isinstance(v, bytes) for r in rows for v in r):
+        raise StudyError(f"{what} ({q.name}): a column holds raw bytes, not text or numbers")
+    return pd.DataFrame([["" if v is None else str(v) for v in r] for r in rows], columns=cols, dtype=str)
+
+
+def _read(path: Path | Query, cols: list[str], what: str) -> pd.DataFrame:
+    try:
+        df = _run_query(path, what) if isinstance(path, Query) else pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
     except pd.errors.EmptyDataError as e:
         raise StudyError(f"{what} ({path.name}): the file is empty") from e
     except UnicodeDecodeError as e:

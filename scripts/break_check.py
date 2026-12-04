@@ -108,7 +108,7 @@ BREAKS = [
         "anomaly.py",
         "away = np.log(now / base)",
         "away = now / base - 1",
-        "tests/test_anomaly.py::test_a_closed_weekday_is_not_judged_and_an_empty_open_day_is_flagged",
+        "tests/test_anomaly.py::test_an_empty_day_is_flagged_even_when_sales_are_very_uneven",
     ),
     (
         "the season sees later purchases",
@@ -123,6 +123,13 @@ BREAKS = [
         "used = starts[(starts >= begin.normalize()) & (starts <= end)]",
         "used = starts[starts <= end]",
         "tests/test_demo.py::test_every_further_analysis_is_done_and_shown",
+    ),
+    (
+        "a database query may change or create files",
+        "history.py",
+        "con.set_authorizer(_only_reading)",
+        "pass",
+        "tests/test_database.py::test_a_query_can_only_read",
     ),
 ]
 

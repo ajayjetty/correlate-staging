@@ -38,7 +38,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [x] **29.** Treatments with more than two levels in cause questions. *Proof:* planted dose effect recovered.
 - [x] **30.** Doubly robust estimate beside the two in V1. *Proof:* `docs/V2-CRITERIA.md`, its own data and the discount sweep (29 of 30).
 - [x] **31.** Interval coverage over 100 seeds reported per check. *Proof:* `quality/seed-sweep-100.md`.
-- [ ] **32.** Mutation check: break the code in ten places, a named test goes red each time. *Proof:* script output.
+- [x] **32.** Mutation check: break the code in ten places, a named test goes red each time. *Proof:* `scripts/break_check.py`, 17 of 17.
 - [ ] **33.** Report in a second language. *Proof:* test on headings.
 - [ ] **34.** OWNER: read the V2 report on the late-payment example. *Proof:* owner's yes.
 - [ ] **35.** Tag v0.2.0. *Proof:* the tag.
@@ -46,7 +46,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 ## V3 (April to August 2027): real records, easily
 
 - [ ] **36.** Read Parquet. *Proof:* same results as CSV on the example.
-- [ ] **37.** Read from a database with a read-only query. *Proof:* test on a local SQLite file.
+- [x] **37.** Read from a database with a read-only query (SQLite). *Proof:* `tests/test_database.py`.
 - [ ] **38.** Large data: columnar reading and per-moment views without copying. *Proof:* 5 million rows, time and memory measured and published.
 - [ ] **39.** A local page to set up a study file: pick files, columns, dates; see the cut before running. *Proof:* browser test; accessibility check.
 - [ ] **40.** Column suggestions on the setup page from column types only, never from column names' words. *Proof:* test.

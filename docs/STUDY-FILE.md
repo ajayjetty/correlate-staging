@@ -49,6 +49,17 @@ A study is one JSON file. File paths inside it are relative to the study file. E
 
 Feature names are shown by `correlate check`. Built-in ones: `tenure_days`, each number attribute by its column name, each category level as `column=level`, `<kind>_count` for each event kind, `days_since_last_event`, `late_invoices`, `invoiced_amount`.
 
+## Reading from a database
+
+Any table can come from a local SQLite database instead of a CSV. Name the database once, and give a `query` in place of `file`:
+
+```json
+"database": "records.db",
+"entity": { "query": "SELECT id AS customer_id, signup_date, plan FROM customers", "id": "customer_id", "start": "signup_date", "attributes": { "plan": "category" } }
+```
+
+Each query must be one `SELECT`. The database is opened read-only, and a query that tries to change, create or attach anything is refused. Dates must be stored as text in the form below. Other databases are not supported yet: export to CSV.
+
 ## Dates and blanks
 
 Dates must be ISO 8601: `YYYY-MM-DD`, with or without a time (`2024-03-01 09:30`, `2024-03-01T09:30:00Z`). A time zone is converted to UTC. Day-first or month-first dates such as `03/01/2024` are refused, never guessed. An invoice paid on its due day is on time whatever the hour. A blank date is refused, except a blank `paid` on an invoice. An outcome dated before its entity started is refused. A number attribute that holds text is refused. A feature with a blank value is refused: fill it in your data or leave the column out. Nothing is filled in for you. Files may be saved with or without a byte order mark; an empty file is refused.

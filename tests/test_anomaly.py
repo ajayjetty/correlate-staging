@@ -61,6 +61,14 @@ def test_a_closed_weekday_is_not_judged_and_an_empty_open_day_is_flagged():
     assert f["flagged"].sum() <= 2
 
 
+def test_an_empty_day_is_flagged_even_when_sales_are_very_uneven():
+    rng = np.random.default_rng(3)
+    d = pd.date_range("2025-01-01", periods=200)
+    s = pd.Series(1000 * np.exp(rng.normal(0, 0.4, 200)), index=d)
+    s.iloc[150] = 0
+    assert flag(s)["flagged"].loc[d[150]]
+
+
 def test_half_and_double_are_equally_far_away():
     s = series()
     up, down = s.copy(), s.copy()
