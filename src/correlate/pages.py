@@ -75,3 +75,86 @@ def anomaly_page(results: dict, source: str) -> str:
             "Checked on made-up data from one generator only (docs/V2-CRITERIA.md).",
         ],
     )
+
+
+def test_result_page(r: dict, a: str, b: str) -> str:
+    chance = r["low"] <= 0 <= r["high"]
+    return page(
+        f"Did {b} do better than {a}?",
+        "This is a fair comparison only if units were put in the two groups at random.",
+        [
+            f"<p><b>{'Could be chance.' if chance else 'More than chance, if the groups were assigned at random.'}</b></p>",
+            charts.estimates(
+                [(f"{b} minus {a}", r["difference"], r["low"], r["high"])],
+                f"{b} compared with {a}",
+                "difference in the average (0 = no difference)",
+                "The dot is the difference, the line its 95% interval. An interval that crosses 0 could be chance.",
+            ),
+            "<div class='tbl'><table><tr><th>Group</th><th>Units</th><th>Average</th></tr>"
+            f"<tr><td>{escape(a)}</td><td>{r['a_n']}</td><td>{r['a_mean']:,.4f}</td></tr>"
+            f"<tr><td>{escape(b)}</td><td>{r['b_n']}</td><td>{r['b_mean']:,.4f}</td></tr></table></div>",
+        ],
+        [
+            "Looking at the result many times and stopping when it looks good makes chance wins likely. Decide the length of the test first.",
+            "Checked on made-up data with planted answers only (docs/V2-CRITERIA.md).",
+        ],
+    )
+
+
+def promotion_page(r: dict, start: str) -> str:
+    pc = r["pre_check"]
+    fair = pc["passed"]
+    return page(
+        f"What the promotion from period {start} added",
+        "This holds only if, without the promotion, both groups would have moved together.",
+        [
+            "<p><b>"
+            + (
+                "No sign the groups were already moving apart."
+                if fair
+                else "The groups were already moving apart. The estimate below is not a fair comparison."
+            )
+            + "</b></p>",
+            charts.estimates(
+                [
+                    ("The promotion", 100 * r["effect"], 100 * r["low"], 100 * r["high"]),
+                    ("Fake start before it", 100 * pc["effect"], 100 * pc["low"], 100 * pc["high"]),
+                ],
+                "Change against units without the promotion",
+                "change in percent (0 = no change)",
+                "The first row is the estimate with its 95% interval. The second repeats it with a made-up start before the promotion; it should cross 0.",
+            ),
+            "<div class='tbl'><table><tr><th>Comparison</th><th>Change</th><th>Interval</th></tr>"
+            f"<tr><td>The promotion</td><td>{r['effect']:+.2%}</td><td>{r['low']:+.2%} to {r['high']:+.2%}</td></tr>"
+            f"<tr><td>Fake start before it</td><td>{pc['effect']:+.2%}</td><td>{pc['low']:+.2%} to {pc['high']:+.2%}</td></tr></table></div>",
+        ],
+        [
+            "Anything else that changed for only one of the groups at the same time is counted as the promotion.",
+            "Sales pulled forward from later weeks count as added sales unless the later weeks are in the data.",
+            "Checked on made-up data with planted answers only (docs/V2-CRITERIA.md).",
+        ],
+    )
+
+
+def value_page(c, fit: dict, end) -> str:
+    """c: per-customer frame from value.value."""
+    t, weeks = fit["totals"], fit["weeks_ahead"]
+    rows = "".join(
+        f"<tr><td>{escape(str(seg))}</td><td>{len(g):,}</td><td>{g['purchases_next'].sum():,.0f}</td><td>{g['value_next'].sum():,.2f}</td></tr>"
+        for seg, g in sorted(c.groupby("segment"), key=lambda x: -x[1]["value_next"].mean())
+    )
+    return page(
+        "Who is worth the most",
+        "Expected values assume customers buy at a steady rate of their own and may quietly stop. Check this fits your business.",
+        [
+            f"<p>{len(c):,} customers, purchases before {end.date()}. Over the next {weeks:g} weeks:</p>",
+            f"<ul><li><b>Purchases:</b> {c['purchases_next'].sum():,.0f} expected, likely between {t['purchases']['low']:,.0f} and {t['purchases']['high']:,.0f}.</li>"
+            f"<li><b>Spend:</b> {c['value_next'].sum():,.2f} expected, likely between {t['spend']['low']:,.2f} and {t['spend']['high']:,.2f}.</li></ul>",
+            "<div class='tbl'><table><tr><th>Segment</th><th>Customers</th><th>Expected purchases</th><th>Expected spend</th></tr>" + rows + "</table></div>",
+        ],
+        [
+            "Customers who leave on a date, such as a cancelled subscription, need the main Correlate study instead.",
+            "The ranges allow for uncertain fitted figures and for chance, not for a change in the business, its prices or the season.",
+            "Checked on made-up data from the model's own process only (docs/V2-CRITERIA.md).",
+        ],
+    )

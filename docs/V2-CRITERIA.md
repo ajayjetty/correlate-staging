@@ -150,6 +150,8 @@ Repeat buying as in Fader, Hardie and Lee (2005), "BG/NBD": each customer buys a
 
 **Row 10, prediction interval for the totals, committed before any code (2026-12-04):** the fair replacement named above. A 95% interval for the total purchases, and one for the total spend, over the next 26 weeks. It must allow for both the fitted figures being uncertain and customers behaving by chance. Same made-up process, seeds 21301 to 21400 (unused). Passes when each interval contains what happened in 88 to 99 of 100.
 
+**Row 10, prediction interval, first run (seeds 21301 to 21400): passed.** The range held what happened in 95 of 100 for purchases and 96 of 100 for spend (`scripts/totals_sweep.py`). The earlier failed check stays failed.
+
 ## Row 12, equipment failure, committed before any code (2026-12-04)
 
 A new optional `readings` table (id, time, sensor, value) gives, per sensor, the mean over the lookback window and the change (mean of the later half minus the earlier half). Made-up fleet: 400 machines, daily readings of vibration, temperature and humidity for 600 days; failure chance per week log-odds -5 + 0.8 x (vibration mean in sd units) + 0.6 x (temperature rise in sd units); humidity does nothing; after a failure the machine is repaired and vibration resets. Seeds 22001 to 22050, snapshots every 7 days, lookback 28, horizon 7, outcome repeats.

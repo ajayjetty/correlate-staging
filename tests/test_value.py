@@ -49,3 +49,20 @@ def test_the_command_prints_segments_and_writes_per_customer_values(tmp_path, ca
     out = capsys.readouterr().out
     assert "top 10%" in out and "quietly stop" in out
     assert len(pd.read_csv(tmp_path / "o" / "customer-value.csv")) > 1000
+    html = (tmp_path / "o" / "customer-value.html").read_text()
+    assert "<script" not in html and "likely between" in html and "quietly stop" in html
+
+
+def test_the_range_for_the_totals_holds_the_expected_total_and_is_repeatable():
+    import sys
+
+    sys.path.insert(0, "scripts")
+    from value_sweep import END, make
+
+    from correlate.value import totals
+
+    c, fit = value(make(11, n=1500), END)
+    t = fit["totals"]
+    assert t["purchases"]["low"] < c["purchases_next"].sum() < t["purchases"]["high"]
+    assert t["spend"]["low"] < c["value_next"].sum() < t["spend"]["high"]
+    assert t == totals(c, fit["buying"], fit["spend"], fit["weeks_ahead"])

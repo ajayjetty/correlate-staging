@@ -44,3 +44,9 @@ def test_the_commands_print_the_estimate_and_its_condition(tmp_path, capsys):
     pd.DataFrame(rows, columns=["unit", "period", "treated", "value"]).to_csv(tmp_path / "p.csv", index=False)
     assert main(["promotion", str(tmp_path / "p.csv"), "--start", "6"]) == 0
     assert "would have moved together" in capsys.readouterr().out
+    out = str(tmp_path / "o")
+    assert main(["test-result", str(tmp_path / "t.csv"), "--a", "old", "--b", "new", "--out", out]) == 0
+    assert main(["promotion", str(tmp_path / "p.csv"), "--start", "6", "--out", out]) == 0
+    for name, words in (("test-result.html", "at random"), ("promotion.html", "would have moved together")):
+        html = (tmp_path / "o" / name).read_text()
+        assert "<script" not in html and "<figcaption>" in html and 'aria-label="' in html and words in html

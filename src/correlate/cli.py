@@ -160,6 +160,13 @@ def _csv(path_text: str, cols: list[str]) -> pd.DataFrame:
     return d
 
 
+def _save_page(folder: str, name: str, html: str) -> None:
+    out = _folder(folder)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / name).write_text(html, encoding="utf-8")
+    print(f"Report: {out / name}")
+
+
 def _number(d: pd.DataFrame, col: str) -> pd.Series:
     v = pd.to_numeric(d[col], errors="coerce")
     if v.isna().any():
@@ -178,6 +185,10 @@ def cmd_test_result(a) -> int:
     r = ab(v[g == a.a], v[g == a.b])
     print(f"{a.b} minus {a.a}: {r['difference']:+.4f}, interval {r['low']:+.4f} to {r['high']:+.4f} ({r['a_n']} and {r['b_n']} units)")
     print("Could be chance." if r["low"] <= 0 <= r["high"] else "More than chance, if the groups were assigned at random.")
+    if a.out:
+        from .pages import test_result_page
+
+        _save_page(a.out, "test-result.html", test_result_page(r, a.a, a.b))
     return 0
 
 
@@ -198,6 +209,10 @@ def cmd_promotion(a) -> int:
         )
     )
     print("This holds only if, without the promotion, both groups would have moved together.")
+    if a.out:
+        from .pages import promotion_page
+
+        _save_page(a.out, "promotion.html", promotion_page(r, a.start))
     return 0
 
 
@@ -213,12 +228,19 @@ def cmd_value(a) -> int:
     print(f"{len(c)} customers, purchases before {end.date()}. Next {a.weeks:g} weeks:")
     for seg, g in c.groupby("segment"):
         print(f"  {seg:13s} {len(g):6d} customers, expected value {g['value_next'].sum():,.2f}")
+    t = fit["totals"]
+    print(
+        f"  Total purchases likely {t['purchases']['low']:,.0f} to {t['purchases']['high']:,.0f}; total spend {t['spend']['low']:,.2f} to {t['spend']['high']:,.2f}"
+    )
     print("Expected values assume customers buy at a steady rate of their own and may quietly stop; check this fits your business.")
     if a.out:
         out = _folder(a.out)
         out.mkdir(parents=True, exist_ok=True)
         c.sort_values("value_next", ascending=False).to_csv(out / "customer-value.csv", index_label="id")
         print(f"Per customer: {out / 'customer-value.csv'}")
+        from .pages import value_page
+
+        _save_page(a.out, "customer-value.html", value_page(c, fit, end))
     return 0
 
 
@@ -308,6 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--value", default="value")
     p.add_argument("--a", required=True, help="the control group's name")
     p.add_argument("--b", required=True, help="the changed group's name")
+    p.add_argument("--out", help="folder for a report page")
     p.set_defaults(fn=cmd_test_result)
     p = sub.add_parser("promotion", help="estimate what a promotion added, against units without it")
     p.add_argument("data", help="CSV: one row per unit per period")
@@ -316,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--treated", default="treated", help="1 for units that got the promotion, else 0")
     p.add_argument("--value", default="value", help="sales or another amount above zero")
     p.add_argument("--start", required=True, help="the first period of the promotion")
+    p.add_argument("--out", help="folder for a report page")
     p.set_defaults(fn=cmd_promotion)
     p = sub.add_parser("value", help="who keeps buying and who is worth the most, from a list of purchases")
     p.add_argument("data", help="CSV: one row per purchase")
@@ -324,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--amount", default="amount")
     p.add_argument("--end", help="last day of the fitting period, YYYY-MM-DD (default: the day after the last purchase)")
     p.add_argument("--weeks", type=float, default=26.0, help="weeks ahead (default 26)")
-    p.add_argument("--out", help="folder for a per-customer file")
+    p.add_argument("--out", help="folder for a report page and a per-customer file")
     p.set_defaults(fn=cmd_value)
     p = sub.add_parser("packs", help="list installed analysis packs")
     p.set_defaults(fn=cmd_packs)

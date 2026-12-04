@@ -57,7 +57,8 @@ def fit_buying(c: pd.DataFrame) -> dict:
     est = np.exp(res.x)
     se = np.sqrt(np.clip(np.diag(cov), 0, None))
     names = ("r", "alpha", "a", "b")
-    return {n: {"value": float(e), "low": float(np.exp(v - Z95 * s)), "high": float(np.exp(v + Z95 * s))} for n, e, v, s in zip(names, est, res.x, se)}
+    fit = {n: {"value": float(e), "low": float(np.exp(v - Z95 * s)), "high": float(np.exp(v + Z95 * s))} for n, e, v, s in zip(names, est, res.x, se)}
+    return fit | {"log_cov": cov}
 
 
 def _hessian_cov(f, v, h=1e-4):
@@ -106,7 +107,7 @@ def fit_spend(c: pd.DataFrame) -> dict:
 
     res = optimize.minimize(nll, np.log([1.0, 2.0, 10.0]), method="Nelder-Mead", options={"maxiter": 4000})
     p, q, g = np.exp(res.x)
-    return {"p": float(p), "q": float(q), "gamma": float(g)}
+    return {"p": float(p), "q": float(q), "gamma": float(g), "log_cov": _hessian_cov(nll, res.x)}
 
 
 def expected_spend(c: pd.DataFrame, s: dict) -> np.ndarray:
@@ -118,6 +119,32 @@ def expected_spend(c: pd.DataFrame, s: dict) -> np.ndarray:
     return np.where(x > 0, (g + m * x) * p / (p * x + q - 1), pop)
 
 
+def totals(c: pd.DataFrame, buying: dict, spend: dict, t: float, draws: int = 1000, seed: int = 7) -> dict:
+    """95% range for the total purchases and total spend over the next t: each draw takes fitted figures that the data
+    allow, then lets every customer behave by chance under them (stop or stay, buy, spend)."""
+    rng = np.random.default_rng(seed)
+    x, m = c["x"].to_numpy(float), c["m"].to_numpy(float)
+    T = c["T"].to_numpy(float)
+    # numpy on macOS warns in this product although the result is finite; what matters is checked below.
+    with np.errstate(all="ignore"):
+        n_buy = rng.multivariate_normal(np.log([buying[k]["value"] for k in ("r", "alpha", "a", "b")]), buying["log_cov"], draws)
+        n_spend = rng.multivariate_normal(np.log([spend[k] for k in ("p", "q", "gamma")]), spend["log_cov"], draws)
+    if not (np.isfinite(n_buy).all() and np.isfinite(n_spend).all()):
+        raise StudyError("customer value: the fitted figures are too uncertain to give a range for the totals")
+    purchases, money = np.empty(draws), np.empty(draws)
+    for i in range(draws):
+        r, alpha, a, b = np.exp(n_buy[i])
+        p, q, g = np.exp(n_spend[i])
+        still = rng.random(len(c)) < alive(c, {k: {"value": v} for k, v in zip(("r", "alpha", "a", "b"), (r, alpha, a, b))})
+        rate = rng.gamma(r + x, 1 / (alpha + T))
+        stop = np.clip(rng.beta(a, b + x), 1e-12, 1)
+        bought = np.where(still, np.minimum(rng.poisson(rate * t), rng.geometric(stop)), 0)
+        nu = rng.gamma(p * x + q, 1 / (g + m * x))
+        purchases[i] = bought.sum()
+        money[i] = rng.gamma(np.maximum(p * bought, 1e-12), 1 / nu)[bought > 0].sum()
+    return {k: {"low": float(np.quantile(v, 0.025)), "high": float(np.quantile(v, 0.975))} for k, v in (("purchases", purchases), ("spend", money))}
+
+
 def value(purchases: pd.DataFrame, end: pd.Timestamp, weeks: float = 26.0) -> tuple[pd.DataFrame, dict]:
     c = summarise(purchases, end)
     p = fit_buying(c)
@@ -127,4 +154,4 @@ def value(purchases: pd.DataFrame, end: pd.Timestamp, weeks: float = 26.0) -> tu
     c["value_next"] = c["purchases_next"] * expected_spend(c, s)
     q = c["value_next"].rank(pct=True, method="first")
     c["segment"] = np.select([c["still_active"] < 0.2, q > 0.9, q > 0.5], ["probably gone", "top 10%", "middle 40%"], "lower 50%")
-    return c, {"buying": p, "spend": s, "weeks_ahead": weeks}
+    return c, {"buying": p, "spend": s, "weeks_ahead": weeks, "totals": totals(c, p, s, weeks)}

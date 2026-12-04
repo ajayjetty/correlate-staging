@@ -112,7 +112,7 @@ Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-pla
 | 10 | Segments and lifetime value | `correlate value purchases.csv --out folder` | **One check failed**: totals within 5% in 78 of 100. Diagnosis: the model is unbiased (1.005), and even the true model manages only 25 of 30, so the bar asked too much; not replaced after the fact. Parameters and ranking passed |
 | 12 | Equipment failure | a study with a `readings` table (worked example `correlate.example_fleet`) | Passed first run: 50 of 50 on each check; ranking 0.997 of the best possible |
 
-`sh scripts/check.sh`: passed, 11 of 11 breaks caught. **Next:** report pages for rows 8 and 10, and a prediction interval for row 10's totals checked on unused seeds.
+`sh scripts/check.sh`: passed, 11 of 11 breaks caught. **Done later on 2026-12-04:** report pages for rows 8 and 10 (`--out`), and a 95% range for row 10's totals, which passed on unused seeds (95 and 96 of 100). **Next:** a random-intercept model for the 93% interval coverage (Open item 1).
 
 ## Owner list for V1
 
