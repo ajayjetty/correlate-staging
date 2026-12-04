@@ -39,7 +39,16 @@ def compare_cut(early: Study, full: Study, cut: pd.Timestamp) -> list[dict]:
         sides = []
         for study, tables in ((early, a), (full, b)):
             view = counted_view(study, tables, tables.outcomes.groupby("id")["time"].min(), t)
-            feats, _ = built_in(view, lookback, study.entity.attributes, levels, b.entities, kinds, study.entity.tenure)
+            feats, _ = built_in(
+                view,
+                lookback,
+                study.entity.attributes,
+                levels,
+                b.entities,
+                kinds,
+                study.entity.tenure,
+                sorted(b.readings["sensor"].unique()) if b.readings is not None else None,
+            )
             hits = tables.outcomes[(tables.outcomes["time"] >= t) & (tables.outcomes["time"] < t + horizon)]["id"]
             sides.append((feats, pd.Series(view.entities.index.isin(hits), index=view.entities.index)))
         (fa, la), (fb, lb) = sides

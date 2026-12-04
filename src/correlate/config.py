@@ -36,6 +36,15 @@ class EventTable:
 
 
 @dataclass(frozen=True)
+class ReadingTable:
+    file: Path
+    id: str
+    time: str
+    sensor: str
+    value: str
+
+
+@dataclass(frozen=True)
 class InvoiceTable:
     file: Path
     id: str
@@ -83,6 +92,7 @@ class Study:
     packs: tuple[str, ...]
     seed: int = 7
     raw: dict[str, Any] = field(default_factory=dict, compare=False, repr=False)
+    readings: ReadingTable | None = None
 
 
 def _obj(value: Any, where: str) -> dict:
@@ -137,7 +147,7 @@ def load_study(path: str | Path) -> Study:
 def parse_study(raw: dict, folder: Path) -> Study:
     if not isinstance(raw, dict):
         raise StudyError("the study file must hold one JSON object")
-    known = {"name", "entity", "events", "invoices", "outcome", "snapshots", "split", "causes", "packs", "seed"}
+    known = {"name", "entity", "events", "invoices", "outcome", "snapshots", "split", "causes", "packs", "seed", "readings"}
     unknown = sorted(set(raw) - known)
     if unknown:
         raise StudyError(f"unknown field(s) in the study file: {', '.join(unknown)}")
@@ -169,6 +179,17 @@ def parse_study(raw: dict, folder: Path) -> Study:
             _need(iv, "due", "invoices"),
             _need(iv, "paid", "invoices"),
             _need(iv, "amount", "invoices"),
+        )
+
+    readings = None
+    if "readings" in raw:
+        rd = _obj(raw["readings"], "readings")
+        readings = ReadingTable(
+            _file(folder, _need(rd, "file", "readings"), "readings.file"),
+            rd.get("id", entity.id),
+            _need(rd, "time", "readings"),
+            _need(rd, "sensor", "readings"),
+            _need(rd, "value", "readings"),
         )
 
     o = _obj(_need(raw, "outcome", "study"), "outcome")
@@ -212,4 +233,4 @@ def parse_study(raw: dict, folder: Path) -> Study:
 
     packs = _strings(raw.get("packs", []), "packs")
     seed = _int(raw.get("seed", 7), "seed", 0)
-    return Study(str(raw.get("name", folder.name)), folder, entity, events, invoices, outcome, snaps, test_from, tuple(causes), packs, seed, raw)
+    return Study(str(raw.get("name", folder.name)), folder, entity, events, invoices, outcome, snaps, test_from, tuple(causes), packs, seed, raw, readings)

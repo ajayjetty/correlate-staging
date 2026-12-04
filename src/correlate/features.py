@@ -97,6 +97,19 @@ def invoice_features(view: View, lookback: pd.Timedelta) -> pd.DataFrame:
     return out
 
 
+def reading_features(view: View, lookback: pd.Timedelta, sensors: list[str]) -> pd.DataFrame:
+    """Per sensor: mean over the window, and later-half mean minus earlier-half mean. A machine with no reading in a
+    half is left blank, and blank features stop the run: missing readings are not filled in."""
+    out = pd.DataFrame(index=view.entities.index)
+    r = view.readings[view.readings["time"] >= view.at - lookback] if view.readings is not None else None
+    for s in sensors:
+        x = r[r["sensor"] == s] if r is not None else pd.DataFrame(columns=["id", "time", "value"])
+        late = x["time"] >= view.at - lookback / 2
+        out[f"{s}_mean"] = x.groupby("id")["value"].mean().reindex(out.index)
+        out[f"{s}_change"] = (x[late].groupby("id")["value"].mean() - x[~late].groupby("id")["value"].mean()).reindex(out.index)
+    return out
+
+
 def built_in(
     view: View,
     lookback: pd.Timedelta,
@@ -105,6 +118,7 @@ def built_in(
     entities_all: pd.DataFrame,
     kinds: list[str],
     tenure: bool = True,
+    sensors: list[str] | None = None,
 ) -> tuple[pd.DataFrame, list[FeatureInfo]]:
     parts, info = [], []
     a, ai = _attributes(view, attributes, tenure)
@@ -119,6 +133,13 @@ def built_in(
         info += [FeatureInfo(f"{k}_count", f"number of '{k}' events in the {days} days before the snapshot", "built-in") for k in kinds]
         parts.append(days_since_last_event(view, float(days)).rename("days_since_last_event").to_frame())
         info.append(FeatureInfo("days_since_last_event", f"days since any event, capped at {days}", "built-in"))
+    if sensors:
+        parts.append(reading_features(view, lookback, sensors))
+        for s in sensors:
+            info += [
+                FeatureInfo(f"{s}_mean", f"average '{s}' reading in the {days} days before the snapshot", "built-in"),
+                FeatureInfo(f"{s}_change", f"average '{s}' in the later half of those {days} days minus the earlier half", "built-in"),
+            ]
     if view.invoices is not None:
         parts.append(invoice_features(view, lookback))
         info += [

@@ -51,6 +51,8 @@ def last_known_date(tables: Tables) -> pd.Timestamp:
         dates.append(tables.events["time"].max())
     if tables.invoices is not None:
         dates.append(tables.invoices["paid"].max())
+    if tables.readings is not None:
+        dates.append(tables.readings["time"].max())
     return max(d for d in dates if pd.notna(d))
 
 
@@ -61,7 +63,7 @@ def counted_view(study: Study, tables: Tables, first_outcome: pd.Series, t: pd.T
     if not study.outcome.repeats:
         done = first_outcome.reindex(ents.index)
         ents = ents[~(done < t).to_numpy()]
-    return View(view.at, ents, view.events, view.invoices)
+    return View(view.at, ents, view.events, view.invoices, view.readings)
 
 
 def build_panel(study: Study, tables: Tables, packs: list[Pack]) -> Panel:
@@ -77,6 +79,7 @@ def build_panel(study: Study, tables: Tables, packs: list[Pack]) -> Panel:
         )
 
     kinds = sorted(tables.events["kind"].unique()) if tables.events is not None else []
+    sensors = sorted(tables.readings["sensor"].unique()) if tables.readings is not None else []
     levels = category_levels(tables.entities, study.entity.attributes)
     first_outcome = tables.outcomes.groupby("id")["time"].min()
     test_from = pd.Timestamp(study.test_from)
@@ -91,7 +94,7 @@ def build_panel(study: Study, tables: Tables, packs: list[Pack]) -> Panel:
         ids = view.entities.index
         if len(ids) == 0:
             continue
-        feats, finfo = built_in(view, lookback, study.entity.attributes, levels, tables.entities, kinds, study.entity.tenure)
+        feats, finfo = built_in(view, lookback, study.entity.attributes, levels, tables.entities, kinds, study.entity.tenure, sensors)
         for pack in packs:
             for b in pack.builders:
                 extra = check_output(pack, b, b.build(view, lookback), ids)

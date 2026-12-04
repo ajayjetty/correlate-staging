@@ -20,6 +20,7 @@ class Tables:
     events: pd.DataFrame | None  # columns: id, time, kind
     invoices: pd.DataFrame | None  # columns: id, due, paid (NaT when unpaid), amount
     outcomes: pd.DataFrame  # columns: id, time
+    readings: pd.DataFrame | None = None  # columns: id, time, sensor, value
 
 
 def _read(path, cols: list[str], what: str) -> pd.DataFrame:
@@ -102,7 +103,16 @@ def read_tables(study: Study) -> Tables:
     if early.any():
         row = outcomes[early].iloc[0]
         raise StudyError(f"outcome table: {int(early.sum())} outcome(s) are dated before the entity started, for example {row['id']!r} on {row['time'].date()}")
-    return Tables(entities, events, invoices, outcomes)
+    readings = None
+    if study.readings:
+        rd = study.readings
+        raw = _read(rd.file, [rd.id, rd.time, rd.sensor, rd.value], "readings table")
+        value = pd.to_numeric(raw[rd.value], errors="coerce")
+        if value.isna().any():
+            raise StudyError(f"readings table, column {rd.value}: {int(value.isna().sum())} value(s) are not numbers")
+        readings = pd.DataFrame({"id": raw[rd.id], "time": _times(raw[rd.time], f"readings table, column {rd.time}"), "sensor": raw[rd.sensor], "value": value})
+        check_ids(readings, "readings table")
+    return Tables(entities, events, invoices, outcomes, readings)
 
 
 @dataclass(frozen=True)
@@ -113,6 +123,7 @@ class View:
     entities: pd.DataFrame  # only entities that had started before `at`
     events: pd.DataFrame | None
     invoices: pd.DataFrame | None  # `paid` is blanked when the payment happened at or after `at`
+    readings: pd.DataFrame | None = None
 
 
 def view_before(tables: Tables, at: pd.Timestamp) -> View:
@@ -124,4 +135,5 @@ def view_before(tables: Tables, at: pd.Timestamp) -> View:
         # A payment made later is not known yet: at `at`, that invoice is simply unpaid.
         inv.loc[inv["paid"] >= at, "paid"] = pd.NaT
         invoices = inv
-    return View(at, ents, events, invoices)
+    readings = None if tables.readings is None else tables.readings[tables.readings["time"] < at]
+    return View(at, ents, events, invoices, readings)
