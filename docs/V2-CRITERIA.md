@@ -116,3 +116,16 @@ Daily series (spend, sales, counts). Each day is compared with the same weekday 
 **Row 7, second run (seeds 19101 to 19120): FAILED.** False flags 2.57 per 1,000 (bar 2). Spikes of 8 caught 98.5%; spikes of 3, 18.6%; shifts within 3 days 390 of 400. Cause: weekdays run at different levels, so one pooled spread is too small for the busy days. Change: deviations are pooled as proportions of each day's usual value, then scaled back. Third run on unused seeds 19201 to 19220; both earlier runs stand as failures.
 
 **Row 7, third run (seeds 19201 to 19220): passed.** False flags 1.24 per 1,000 clean days; spikes of 8 caught 99.6%; spikes of 3, 15.0% (the method misses small changes by design); shifts within 3 days 395 of 400; flags from 9 weeks after a shift 49 in 55,313 days. Caution: passed on the third try, and every try used the same made-up generator, whose noise grows with the level. Data with noise that does not grow with the level may give more false flags.
+
+## Row 8, test and promotion impact, committed before any code (2026-12-04)
+
+**Randomised test:** difference between the two groups' means (a rate is a mean of 0/1), Welch standard error, 95% interval. **Promotion not randomised:** difference in differences on unit-by-period rows, unit and period effects, errors clustered by unit; plus a pre-period check: a fake start halfway through the pre-period must show no effect.
+
+| Check | Passes when |
+|---|---|
+| Test, planted lift +0.02 on a 0.10 rate, 5,000 a group, seeds 20001 to 20100 | interval contains +0.02 in 90 to 99 of 100 |
+| Test, no lift, seeds 20101 to 20200 | interval contains 0 in 90 to 99 of 100 |
+| Promotion, 60 stores, 20 weeks, 20 promoted from week 13, +8% sales, store and week effects, seeds 20201 to 20300 | interval contains the planted effect in 90 to 99 of 100 |
+| Promotion with no effect, seeds 20301 to 20400 | contains 0 in 90 to 99 of 100 |
+| Promoted stores already rising 1% a week faster, no effect (seeds 20401 to 20500) | the pre-period check fails (excludes 0) in at least 80 of 100: the method warns that the comparison is not fair |
+| Hand-worked 2 x 2 case | exact |
