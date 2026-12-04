@@ -228,3 +228,18 @@ Practice says rows 7 and 10 are likely to fail at least one mark. The marks are 
 **Row 10: failed, two marks.** Purchases expected 9,230 (8,957 to 9,507), happened 7,768. Average miss per customer 1.114, worse than "same as the last 26 weeks" (1.004). Met: spend range 4.27 to 4.77 million, happened 4.41; the top tenth held 63.8% of later spend, against 62.4% by all past spend (gain +0.005 to +0.021) and 61.7% by recent spend (+0.008 to +0.036). **The ranking is a small real gain; the forecast of purchases is not to be relied on.** `--season` helped on the practice year (22% too high instead of 63%) and hurt here (19% too high, against 2% too low without it). It stays an option, off by default. The figure without it was seen only after scoring and is not a pass.
 
 This held-out part is now used. Any further change needs other data to be proven.
+
+## Finished analyses in the main report, committed before any code (2026-12-04)
+
+Tasks 21 to 24, 29 and 30 move from library functions into the report. Existing figures and verdicts must not change. An analysis that cannot be done on a study says so and why; it never stops the report and is never left out quietly.
+
+| Check | Passes when (worked example, unused seeds 33001 to 33020) |
+|---|---|
+| Nothing breaks | all 20 finish, with every new part done |
+| Old results stay | on seed 11, every figure already in results.json is identical before and after |
+| Hazard model | tickets, late invoices and the basic plan held up as "sooner" in at least 19 of 20 each; newsletter, webinar, seats and invoiced amount exclude no-link in at most 3 of 20 each |
+| Trends | newsletter and webinar trends, where nothing was planted, exclude no-link in at most 3 of 20 each |
+| Month held fixed | tickets and late invoices still exclude no-link in at least 19 of 20 |
+| Time-to-outcome curve | at day 365 it equals the plain share of customers still there (everyone in the example is followed longer than that) |
+| Doubly robust | within 0.5 percentage points of the adjusted figure for the discount in at least 19 of 20 |
+| Published, no bar | time taken before and after |
