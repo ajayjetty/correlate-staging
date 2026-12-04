@@ -177,3 +177,14 @@ The proposed answer to the 93% coverage: a logistic model with one unseen, norma
 | Published, no bar | the plain model's count on the same seeds, each term's bias, and the mean interval width against the plain one |
 
 If the second check fails the model does not go into the report, and the reports keep saying the intervals are slightly too narrow.
+
+## Real data for rows 3, 7, 10 and 8: the split, committed before any of it was opened here (2026-12-04)
+
+Data: UCI Online Retail II (Chen 2012, CC BY 4.0), a UK online shop, 1 December 2009 to 9 December 2011, already on this computer. Read only; working files stay outside every repository.
+
+| Row | May be looked at while adapting the method | Held out, scored once |
+|---|---|---|
+| 3 why did the number move, 7 anomalies | before 2010-12-01 | 2010-12-01 to 2011-12-09 |
+| 10 customer value | purchases before 2010-12-01, judged on the 26 weeks after it | fitted on purchases before 2011-06-10, judged on the 26 weeks to 2011-12-09 |
+
+**Not fresh, said plainly.** The Correlate Packs lane scored whether customers of this shop buy again, through December 2011, so row 10's window has been seen there under another question. Nobody is known to have scored daily totals or a price and volume split on it, but the demand work there and in OJ-Research used its weekly units. It is also a well-known data set: before opening it, this session already knew that the shop sells most before Christmas and that two very large orders (18 January 2011 and 9 December 2011) were cancelled the same day. Pass marks for each row are committed before its held-out part is read.
