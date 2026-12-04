@@ -147,3 +147,14 @@ Repeat buying as in Fader, Hardie and Lee (2005), "BG/NBD": each customer buys a
 **Row 10, first run (seeds 21001 to 21100): FAILED.** Intervals contain the true r, alpha, a, b in 95, 90, 94, 98 of 100; the top 10% passed 100 of 100; but the summed next-26-week purchases were within 5% in only 78 of 100 (bar 90). Diagnosis, after the run, on seeds 21201 to 21230: is the fitted model off (bias in the ratio), or would even the true model miss 5% that often (the bar asks too much)?
 
 **Row 10 diagnosis (seeds 21201 to 21230):** the fitted model is not off: mean ratio of predicted to actual total 1.0052 (spread 0.051). The true model itself was within 5% in only 25 of 30 (spread 0.042): actual totals vary that much at 3,000 customers, so the bar asked more than any model can give. The check stays failed; it is not replaced after the fact. A fair replacement would be a prediction interval for the total, checked on unused seeds; not built.
+
+## Row 12, equipment failure, committed before any code (2026-12-04)
+
+A new optional `readings` table (id, time, sensor, value) gives, per sensor, the mean over the lookback window and the change (mean of the later half minus the earlier half). Made-up fleet: 400 machines, daily readings of vibration, temperature and humidity for 600 days; failure chance per week log-odds -5 + 0.8 x (vibration mean in sd units) + 0.6 x (temperature rise in sd units); humidity does nothing; after a failure the machine is repaired and vibration resets. Seeds 22001 to 22050, snapshots every 7 days, lookback 28, horizon 7, outcome repeats.
+
+| Check | Passes when |
+|---|---|
+| vibration_mean and temperature_change | "held up in the later period", higher, in at least 45 of 50 |
+| humidity_mean and humidity_change | not held up in at least 47 of 50 each |
+| What breaks next | the 10% of machine-weeks ranked highest catch at least 80% of the failures that ranking by the true chance catches, mean over the 50 |
+| Uses only the past | the delete-the-future test passes with readings included |
