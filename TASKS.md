@@ -57,7 +57,7 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [ ] **45.** OWNER: run on real records. *Proof:* owner's notes in `KNOWN_ISSUES.md`.
 - [ ] **46.** Fix what the owner's run found. *Proof:* a test per finding.
 - [ ] **47.** Performance page in the docs with the method. *Proof:* figures reproduced by a script.
-- [ ] **48.** Report section: data quality (gaps, duplicates, odd dates) before results. *Proof:* planted problems are listed.
+- [x] **48.** Report section: data quality (gaps, duplicates, odd dates) before results. *Proof:* `tests/test_records.py`.
 - [ ] **49.** Windows support in CI. *Proof:* green job.
 - [ ] **50.** Tag v0.3.0. *Proof:* the tag.
 

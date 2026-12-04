@@ -19,6 +19,7 @@ Correlate is a Python package with one entry point, the `correlate` command. It 
 | `src/correlate/packs.py` | The pack boundary: the `Pack` type, discovery through the `correlate.packs` entry point group, and checks on a pack's output |
 | `src/correlate/panel.py` | Snapshot moments, who is counted at each, features from the view, labels from after the moment, and the train and test split with the gap dropped |
 | `src/correlate/stats.py` | Logistic regression with entity-clustered errors, Benjamini-Hochberg, single-feature links in both periods, the all-features model, and its score on the test period |
+| `src/correlate/records.py` | Problems in the records (repeats, gaps, odd dates), listed before any result |
 | `src/correlate/more.py` | The further analyses in the report (time to the outcome, activity trends, the month held fixed, more on cause questions), or why one could not be done |
 | `src/correlate/causal.py` | Cause questions: adjusted estimate, weighting estimate, overlap, refutation tests, verdict |
 | `src/correlate/run.py` | One study start to finish; returns the results as plain data |

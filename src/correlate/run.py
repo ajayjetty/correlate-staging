@@ -12,6 +12,7 @@ from .history import read_tables
 from .more import more
 from .packs import Pack
 from .panel import build_panel, usable_features
+from .records import problems
 
 
 def run(study: Study, registry: dict[str, Pack] | None = None) -> dict[str, Any]:
@@ -47,6 +48,7 @@ def run(study: Study, registry: dict[str, Pack] | None = None) -> dict[str, Any]
             "outcome_repeats": study.outcome.repeats,
             "packs": [p.name for p in loaded],
         },
+        "records_to_check": problems(study, tables),
         "counts": {
             p: {
                 "rows": int(len(d)),

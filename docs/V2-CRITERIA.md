@@ -249,3 +249,5 @@ Tasks 21 to 24, 29 and 30 move from library functions into the report. Existing 
 ## Task 48, records to check before the results, committed before any code (2026-12-04)
 
 Passes when, on the worked example: nothing is listed on the clean records (seeds 34001 to 34005); and each of these, planted alone, is listed with its count and nothing else is: repeated invoices, repeated outcomes, ten days with no events at all, a placeholder start date shared by a third of entities, events before the entity started, events after a once-only outcome, invoices of zero or less. Nothing is changed or removed, and no result changes.
+
+**Task 48, first run: passed.** Clean records list nothing on 5 seeds; each of the 7 planted problems is listed alone (`tests/test_records.py`).

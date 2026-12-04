@@ -199,6 +199,16 @@ def render(r: dict) -> str:
         "<p class='note'>Everything in this report is a link (things that move together) unless it sits under <b>Cause questions</b> "
         "with the verdict <b>effect found, survived the tests</b>. Even then it holds only if the assumptions written there are true.</p>"
     )
+    h.append("<h2>Records to check first</h2>")
+    if r["records_to_check"]:
+        h.append(
+            "<p>Nothing was changed or removed. Each of these may be fine, but look before relying on the results.</p>"
+            "<div class='tbl'><table><tr><th>Count</th><th>Found</th><th>Why it matters</th></tr>"
+            + "".join(f"<tr><td>{x['count']:,}</td><td>{escape(x['found'])}</td><td>{escape(x['why'])}</td></tr>" for x in r["records_to_check"])
+            + "</table></div>"
+        )
+    else:
+        h.append("<p>No repeats, gaps or odd dates were found. This does not prove the records are right.</p>")
     h.append("<h2>In short</h2><ul>" + "".join(f"<li>{escape(x)}</li>" for x in summary_lines(r)) + "</ul>")
 
     h.append(
