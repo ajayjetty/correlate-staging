@@ -158,3 +158,5 @@ A new optional `readings` table (id, time, sensor, value) gives, per sensor, the
 | humidity_mean and humidity_change | not held up in at least 47 of 50 each |
 | What breaks next | the 10% of machine-weeks ranked highest catch at least 80% of the failures that ranking by the true chance catches, mean over the 50 |
 | Uses only the past | the delete-the-future test passes with readings included |
+
+**Row 12, first run (seeds 22001 to 22050): passed.** vibration_mean and temperature_change held up, higher, 50 of 50 each; humidity_mean and humidity_change clean 50 of 50 each; ranking the top 10% caught 0.997 of what ranking by the true chance catches. The past-only test passes and is one of the breaks.

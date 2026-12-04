@@ -76,6 +76,13 @@ BREAKS = [
         "tests/test_review_findings.py::test_an_estimate_carried_by_one_entity_fails_the_subset_test",
     ),
     (
+        "sensor readings may see the future",
+        "history.py",
+        'tables.readings[tables.readings["time"] < at]',
+        'tables.readings[tables.readings["time"] < at + pd.Timedelta(days=14)]',
+        "tests/test_fleet.py::test_readings_features_use_only_the_past",
+    ),
+    (
         "a link is worded as a cause",
         "report.py",
         "A link, not a cause.",

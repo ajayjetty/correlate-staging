@@ -31,6 +31,7 @@ A study is one JSON file. File paths inside it are relative to the study file. E
 | `entity.attributes` | no | Columns to use as features: `"number"` or `"category"`. A category gets one 0/1 feature per level; the most common level is the comparison and gets none |
 | `entity.tenure` | no, default `true` | `false` leaves out `tenure_days`. Use it when start dates are missing, invented or a placeholder: tenure is then only calendar time, and the model carries any drift in the training period on into the later one. The start date is still used to decide who has a full lookback window |
 | `events.file`, `events.time`, `events.kind` | no | Dated events. Each kind becomes a count over the lookback window. `events.id` defaults to `entity.id` |
+| `readings.file`, `time`, `sensor`, `value` | no | Numeric readings over time (sensors, scores, balances). Per sensor: `<sensor>_mean` over the lookback window and `<sensor>_change`, the later half's mean minus the earlier half's. An entity with no reading in a half stops the run: nothing is filled in. `readings.id` defaults to `entity.id` |
 | `invoices.file`, `due`, `paid`, `amount` | no | One row per invoice. `paid` may be blank (not paid). Gives `late_invoices` and `invoiced_amount` |
 | `invoices.id` | no | The id column of the invoice table. Defaults to `entity.id` |
 | `outcome.file`, `outcome.time` | yes | One row per time the outcome happened |
