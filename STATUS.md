@@ -100,7 +100,7 @@ Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-pla
 5. `main` carries wrong claims and figures, listed above; the owner decides whether the hand test uses `main` or `v2`.
 6. My saved notes on this computer still hold the 11-30 no-Actions rule; updating them was refused here.
 
-**Row 12 moved to Correlate Packs (desk, 2026-12-04).** It was already built here before the move: the `readings` table is general core (sensors, scores, balances) and stays; the made-up fleet (`src/correlate/example_fleet.py`, `scripts/fleet_sweep.py`, `tests/test_fleet.py`) can move to the packs repo if that lane wants it. Rows here now: 3, 7, 8, 10.
+**Row 12 moved to Correlate Packs (desk, 2026-12-04).** It was already built here before the move: the `readings` table is general core (sensors, scores, balances) and stays; the made-up fleet (`src/correlate/example_fleet.py`, `scripts/fleet_sweep.py`, `tests/test_fleet.py`) stays in core: the packs lane asked to keep it as an open demo (2026-12-04). When `v2` reaches `main`, that lane moves its equipment pack onto the `readings` table. Rows here now: 3, 7, 8, 10.
 
 **Desk rows built 2026-12-04 (each: criteria first in `docs/V2-CRITERIA.md`, made-up data only, nothing run on real records):**
 
