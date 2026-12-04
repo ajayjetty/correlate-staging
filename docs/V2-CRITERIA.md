@@ -245,3 +245,7 @@ Tasks 21 to 24, 29 and 30 move from library functions into the report. Existing 
 | Published, no bar | time taken before and after |
 
 **Finished analyses in the report, first run (seeds 33001 to 33020): passed.** All 20 done; old figures identical on seed 11; tickets, late invoices and plan sooner 20 of 20 each; placebos clear at most 2 of 20; trends with nothing planted clear 2 and 0; month held fixed 20 and 20; third estimate agrees 20 of 20; the curve equals the plain share at day 365. Time on the example: 9.3 seconds before, 10.7 after.
+
+## Task 48, records to check before the results, committed before any code (2026-12-04)
+
+Passes when, on the worked example: nothing is listed on the clean records (seeds 34001 to 34005); and each of these, planted alone, is listed with its count and nothing else is: repeated invoices, repeated outcomes, ten days with no events at all, a placeholder start date shared by a third of entities, events before the entity started, events after a once-only outcome, invoices of zero or less. Nothing is changed or removed, and no result changes.
