@@ -129,3 +129,5 @@ Daily series (spend, sales, counts). Each day is compared with the same weekday 
 | Promotion with no effect, seeds 20301 to 20400 | contains 0 in 90 to 99 of 100 |
 | Promoted stores already rising 1% a week faster, no effect (seeds 20401 to 20500) | the pre-period check fails (excludes 0) in at least 80 of 100: the method warns that the comparison is not fair |
 | Hand-worked 2 x 2 case | exact |
+
+**Row 8, first run: passed.** Test with lift 97; no lift 96; promotion +8% 96; promotion none 95 (each of 100); drifting stores caught by the pre-period check 89 of 100. Week numbering: the promotion starts at period index 12, the 13th week.

@@ -149,6 +149,58 @@ def cmd_anomalies(a) -> int:
     return 0
 
 
+def _csv(path_text: str, cols: list[str]) -> pd.DataFrame:
+    path = Path(path_text)
+    if not path.is_file():
+        raise StudyError(f"file not found: {path}")
+    d = pd.read_csv(path, encoding="utf-8-sig")
+    missing = [c for c in cols if c not in d.columns]
+    if missing:
+        raise StudyError(f"{path.name}: column(s) not found: {', '.join(missing)}. Columns are: {', '.join(d.columns)}")
+    return d
+
+
+def _number(d: pd.DataFrame, col: str) -> pd.Series:
+    v = pd.to_numeric(d[col], errors="coerce")
+    if v.isna().any():
+        raise StudyError(f"column '{col}' has {int(v.isna().sum())} value(s) that are not numbers")
+    return v
+
+
+def cmd_test_result(a) -> int:
+    from .impact import ab
+
+    d = _csv(a.data, [a.group, a.value])
+    v, g = _number(d, a.value), d[a.group].astype(str)
+    for name in (a.a, a.b):
+        if name not in set(g):
+            raise StudyError(f"group '{name}' not found in column '{a.group}'. Groups are: {', '.join(sorted(set(g)))}")
+    r = ab(v[g == a.a], v[g == a.b])
+    print(f"{a.b} minus {a.a}: {r['difference']:+.4f}, interval {r['low']:+.4f} to {r['high']:+.4f} ({r['a_n']} and {r['b_n']} units)")
+    print("Could be chance." if r["low"] <= 0 <= r["high"] else "More than chance, if the groups were assigned at random.")
+    return 0
+
+
+def cmd_promotion(a) -> int:
+    from .impact import promotion
+
+    d = _csv(a.data, [a.unit, a.period, a.treated, a.value])
+    rows = pd.DataFrame({"unit": d[a.unit], "period": _number(d, a.period), "treated": _number(d, a.treated), "y": _number(d, a.value)})
+    r = promotion(rows, float(a.start))
+    pc = r["pre_check"]
+    print(f"Effect from period {a.start}: {r['effect']:+.2%}, interval {r['low']:+.2%} to {r['high']:+.2%}")
+    print(
+        f"Before the start, a fake start halfway gave {pc['effect']:+.2%} ({pc['low']:+.2%} to {pc['high']:+.2%}): "
+        + (
+            "no sign the groups were already moving apart."
+            if pc["passed"]
+            else "THE GROUPS WERE ALREADY MOVING APART. The estimate above is not a fair comparison."
+        )
+    )
+    print("This holds only if, without the promotion, both groups would have moved together.")
+    return 0
+
+
 def cmd_example(a) -> int:
     path = example.make(_folder(a.folder), customers=a.customers, seed=a.seed)
     print(f"Made-up data and study file written: {path}")
@@ -229,6 +281,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--date", default="date", help="date column (default: date)")
     p.add_argument("--out", help="folder for a report page")
     p.set_defaults(fn=cmd_anomalies)
+    p = sub.add_parser("test-result", help="compare two groups of a randomised test")
+    p.add_argument("data", help="CSV: one row per unit, with its group and its value (0/1 for a rate)")
+    p.add_argument("--group", default="group")
+    p.add_argument("--value", default="value")
+    p.add_argument("--a", required=True, help="the control group's name")
+    p.add_argument("--b", required=True, help="the changed group's name")
+    p.set_defaults(fn=cmd_test_result)
+    p = sub.add_parser("promotion", help="estimate what a promotion added, against units without it")
+    p.add_argument("data", help="CSV: one row per unit per period")
+    p.add_argument("--unit", default="unit")
+    p.add_argument("--period", default="period", help="a number per period, in order")
+    p.add_argument("--treated", default="treated", help="1 for units that got the promotion, else 0")
+    p.add_argument("--value", default="value", help="sales or another amount above zero")
+    p.add_argument("--start", required=True, help="the first period of the promotion")
+    p.set_defaults(fn=cmd_promotion)
     p = sub.add_parser("packs", help="list installed analysis packs")
     p.set_defaults(fn=cmd_packs)
     a = ap.parse_args(argv)
