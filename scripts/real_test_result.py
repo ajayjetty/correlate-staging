@@ -8,8 +8,9 @@ from correlate.impact import ab
 d = randhie.load_pandas().data
 traits = d.drop(columns="mdvis")
 person = (traits != traits.shift()).any(axis=1).cumsum()
-p = d.assign(person=person).groupby("person").agg(visits=("mdvis", "mean"), price=("lncoins", "first"))
-free, pays = p.loc[p["price"] == 0, "visits"], p.loc[p["price"] > 0, "visits"]
+p = d.assign(person=person).groupby("person").agg(visits=("mdvis", "mean"), price=("lncoins", "first"), deductible=("idp", "first"))
+is_free = (p["price"] == 0) & (p["deductible"] == 0)
+free, pays = p.loc[is_free, "visits"], p.loc[~is_free, "visits"]
 r = ab(free, pays)
 print(
     f"free {r['a_mean']:.2f} visits ({r['a_n']} people), paying {r['b_mean']:.2f} ({r['b_n']}): {r['difference']:+.2f}, range {r['low']:+.2f} to {r['high']:+.2f}"
