@@ -24,10 +24,13 @@ def split(before: pd.DataFrame, after: pd.DataFrame) -> dict[str, float]:
     new_lost = float(r1.drop(shared).sum() - r0.drop(shared).sum())
     q0s, q1s, r0s, r1s = q0[shared], q1[shared], r0[shared], r1[shared]
     p0, p1 = r0s / q0s, r1s / q1s
-    big_q0, big_q1 = q0s.sum(), q1s.sum()
-    volume = float((big_q1 - big_q0) * r0s.sum() / big_q0)
-    mix = float(((q1s / big_q1 - q0s / big_q0) * big_q1 * p0).sum())
-    price = float((q1s * (p1 - p0)).sum())
+    total0, total1 = q0s.sum(), q1s.sum()
+    s0, s1, p = q0s / total0, q1s / total1, (p0 + p1) / 2
+    # Each part uses the average of the two periods. Weighting by one period only makes a price change appear from
+    # nothing when big orders get a lower price, as they do in real sales.
+    volume = float((total1 - total0) * ((s0 + s1) / 2 * p).sum())
+    mix = float((total0 + total1) / 2 * ((s1 - s0) * p).sum())
+    price = float(((q0s + q1s) / 2 * (p1 - p0)).sum())
     return {"volume": volume, "mix": mix, "price": price, "new and lost": new_lost, "change": float(r1.sum() - r0.sum())}
 
 
@@ -37,7 +40,8 @@ def _by_segment(rows: pd.DataFrame, weights: np.ndarray | None = None) -> pd.Dat
 
 
 def why_moved(sales: pd.DataFrame, before: str, after: str, draws: int = 1000, seed: int = 7) -> dict:
-    """`sales`: columns period, segment, units, amount. Returns each part with a 95% bootstrap interval."""
+    """`sales`: columns period, segment, units, amount, and `order` if one order covers several rows. Returns each part
+    with a 95% bootstrap interval. Rows of one order are drawn together; without `order` each row is its own sale."""
     for c in ("period", "segment", "units", "amount"):
         if c not in sales.columns:
             raise StudyError(f"why did it move: column '{c}' is missing")
@@ -48,10 +52,17 @@ def why_moved(sales: pd.DataFrame, before: str, after: str, draws: int = 1000, s
         raise StudyError(f"why did it move: no rows for period '{before if a.empty else after}'")
     point = split(_by_segment(a), _by_segment(b))
     rng = np.random.default_rng(seed)
+    codes = [pd.factorize(d["order"])[0] if "order" in d.columns else np.arange(len(d)) for d in (a, b)]
+    if min(c.min() for c in codes) < 0:
+        raise StudyError("why did it move: the order column has blank values")
+
+    def drawn(d: pd.DataFrame, c: np.ndarray) -> pd.DataFrame:
+        return _by_segment(d, rng.poisson(1.0, c.max() + 1)[c])
+
     sims = []
     for _ in range(draws):
         try:
-            sims.append(split(_by_segment(a, rng.poisson(1.0, len(a))), _by_segment(b, rng.poisson(1.0, len(b)))))
+            sims.append(split(drawn(a, codes[0]), drawn(b, codes[1])))
         except StudyError:
             continue
     if len(sims) < 0.9 * draws:

@@ -89,7 +89,7 @@ def cmd_why_moved(a) -> int:
     if not path.is_file():
         raise StudyError(f"file not found: {path}")
     sales = pd.read_csv(path, dtype={a.period: str, a.segment: str}, encoding="utf-8-sig")
-    cols = {a.period: "period", a.segment: "segment", a.units: "units", a.amount: "amount"}
+    cols = {a.period: "period", a.segment: "segment", a.units: "units", a.amount: "amount"} | ({a.order: "order"} if a.order else {})
     missing = [c for c in cols if c not in sales.columns]
     if missing:
         raise StudyError(f"{path.name}: column(s) not found: {', '.join(missing)}. Columns are: {', '.join(sales.columns)}")
@@ -104,6 +104,8 @@ def cmd_why_moved(a) -> int:
         x = r[part]
         note = "could be chance" if x["could_be_chance"] else "more than chance"
         print(f"  {part:13s} {x['value']:+14,.2f}   interval {x['low']:+,.2f} to {x['high']:+,.2f}   {note}")
+    if not a.order:
+        print("Each row was counted as a separate sale. If one order covers several rows, name its column with --order, or the intervals are too narrow.")
     print("These parts describe what was sold. They do not say why prices, volumes or mix changed.")
     if a.out:
         from .pages import why_moved_page
@@ -139,7 +141,7 @@ def cmd_anomalies(a) -> int:
         hits = results[m][results[m]["flagged"]]
         print(
             f"{m}: {len(hits)} of {len(results[m])} judged days flagged"
-            + ("".join(f"\n  {i.date()}  {r.value:,.2f} (usual {r.usual:,.2f})" for i, r in hits.iterrows()))
+            + ("".join(f"\n  {i.date()}  {r.value:,.2f} (usual {r.usual:,.2f}, expected {r.low:,.2f} to {r.high:,.2f})" for i, r in hits.iterrows()))
         )
     if a.out:
         out = _folder(a.out)
@@ -224,7 +226,7 @@ def cmd_value(a) -> int:
     if t.isna().any():
         raise StudyError(f"column '{a.time}': {int(t.isna().sum())} value(s) are not dates in the form YYYY-MM-DD")
     end = pd.Timestamp(date.fromisoformat(a.end)) if a.end else t.max() + pd.Timedelta(days=1)
-    c, fit = value(pd.DataFrame({"id": d[a.id].astype(str), "time": t, "amount": _number(d, a.amount)}), end, weeks=a.weeks)
+    c, fit = value(pd.DataFrame({"id": d[a.id].astype(str), "time": t, "amount": _number(d, a.amount)}), end, weeks=a.weeks, season=a.season)
     print(f"{len(c)} customers, purchases before {end.date()}. Next {a.weeks:g} weeks:")
     for seg, g in c.groupby("segment"):
         print(f"  {seg:13s} {len(g):6d} customers, expected value {g['value_next'].sum():,.2f}")
@@ -268,7 +270,7 @@ def cmd_demo(a) -> int:
     print(f"\n{len(hard) - failed} of {len(hard)} found-or-placebo checks passed.")
     print(
         f"{sum(c['passed'] for c in covered)} of {len(covered)} intervals contain the planted value. "
-        "Intervals miss sometimes: on made-up data they contained the planted value about 93 times in 100."
+        "Intervals miss sometimes: on made-up data they contained the planted value about 94 times in 100."
     )
     return 1 if failed else 0
 
@@ -316,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--segment", default="segment", help="segment column, for example product (default: segment)")
     p.add_argument("--units", default="units", help="units column (default: units)")
     p.add_argument("--amount", default="amount", help="amount column, revenue or cost (default: amount)")
+    p.add_argument("--order", help="order or invoice number column, if one order covers several rows")
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--out", help="folder for a report page and a results file")
     p.set_defaults(fn=cmd_why_moved)
@@ -348,6 +351,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--amount", default="amount")
     p.add_argument("--end", help="last day of the fitting period, YYYY-MM-DD (default: the day after the last purchase)")
     p.add_argument("--weeks", type=float, default=26.0, help="weeks ahead (default 26)")
+    p.add_argument(
+        "--season", action="store_true", help="allow for busy and quiet months; needs a full year, and a business already running when the records begin"
+    )
     p.add_argument("--out", help="folder for a report page and a per-customer file")
     p.set_defaults(fn=cmd_value)
     p = sub.add_parser("packs", help="list installed analysis packs")

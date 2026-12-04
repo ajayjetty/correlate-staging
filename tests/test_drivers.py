@@ -13,10 +13,11 @@ def seg(**kw):
 def test_hand_worked_two_segments():
     # Before: a 10 units at 2, b 10 at 4 (40 + 20 = 60). After: a 10 at 2, b 20 at 5 (20 + 100 = 120).
     r = split(seg(units=[10, 10], amount=[20, 40]), seg(units=[10, 20], amount=[20, 100]))
-    # volume: (30 - 20) * 60 / 20 = 30. mix: (1/3 - 1/2) * 30 * 2 + (2/3 - 1/2) * 30 * 4 = -10 + 20 = 10. price: 20 * (5 - 4) = 20.
-    assert r["volume"] == pytest.approx(30, abs=1e-9)
-    assert r["mix"] == pytest.approx(10, abs=1e-9)
-    assert r["price"] == pytest.approx(20, abs=1e-9)
+    # Average prices 2 and 4.5, average shares 5/12 and 7/12. volume: 10 * (5/12 * 2 + 7/12 * 4.5) = 415/12.
+    # mix: 25 * (-1/6 * 2 + 1/6 * 4.5) = 125/12. price: 15 * (5 - 4) = 15.
+    assert r["volume"] == pytest.approx(415 / 12, abs=1e-9)
+    assert r["mix"] == pytest.approx(125 / 12, abs=1e-9)
+    assert r["price"] == pytest.approx(15, abs=1e-9)
     assert r["new and lost"] == 0
     assert r["volume"] + r["mix"] + r["price"] + r["new and lost"] == pytest.approx(r["change"], abs=1e-9) == 60
 
@@ -71,7 +72,7 @@ def test_the_command_splits_a_csv_and_names_missing_columns(tmp_path, capsys):
     ]
     assert main(args) == 0
     out = capsys.readouterr().out
-    assert "+1,800.00" in out and "volume" in out and "+900.00" in out and "do not say why" in out
+    assert "+1,800.00" in out and "volume" in out and "+1,037.50" in out and "do not say why" in out
     assert main(args[:6]) == 2
     assert "Columns are: quarter, product, qty, revenue" in capsys.readouterr().err
 
@@ -84,3 +85,22 @@ def test_the_report_page_is_labelled_and_runs_no_code(tmp_path):
     assert main(["why-moved", str(tmp_path / "s.csv"), "--before", "Q1", "--after", "Q2", "--out", str(tmp_path / "o")]) == 0
     html = (tmp_path / "o" / "why-moved.html").read_text()
     assert "<script" not in html and "<figcaption>" in html and 'aria-label="' in html and "do not say why" in html
+
+
+def test_swapping_the_periods_swaps_the_signs():
+    a, b = seg(units=[10, 10], amount=[20, 40]), seg(units=[10, 20], amount=[20, 100])
+    there, back = split(a, b), split(b, a)
+    assert all(there[k] == pytest.approx(-back[k], abs=1e-9) for k in there)
+
+
+def test_rows_of_one_order_are_drawn_together():
+    rng = np.random.default_rng(2)
+    order = np.repeat(np.arange(200), 20)
+    size = np.repeat(rng.integers(1, 10, 200), 20)
+    rows = pd.DataFrame({"period": order % 2, "segment": "a", "units": size, "amount": size * 2.0, "order": order})
+    width = {}
+    for name, d in (("orders", rows), ("rows", rows.drop(columns="order"))):
+        r = why_moved(d, 0, 1, draws=400)["change"]
+        width[name] = r["high"] - r["low"]
+    # 20 equal rows to an order: the true range is about the square root of 20 (4.5) times wider.
+    assert 3.6 < width["orders"] / width["rows"] < 5.4

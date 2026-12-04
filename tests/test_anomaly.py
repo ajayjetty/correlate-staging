@@ -49,3 +49,23 @@ def test_the_command_lists_flagged_days_and_writes_a_page(tmp_path, capsys):
     assert str(s.index[150].date()) in capsys.readouterr().out
     html = (tmp_path / "o" / "anomalies.html").read_text()
     assert "<script" not in html and "reason to look" in html
+
+
+def test_a_closed_weekday_is_not_judged_and_an_empty_open_day_is_flagged():
+    s = series()
+    s[s.index.dayofweek == 5] = 0
+    day = next(d for d in s.index[150:] if d.dayofweek == 2)
+    s[day] = 0
+    f = flag(s)
+    assert not (f.index.dayofweek == 5).any() and f["flagged"].loc[day]
+    assert f["flagged"].sum() <= 2
+
+
+def test_half_and_double_are_equally_far_away():
+    s = series()
+    up, down = s.copy(), s.copy()
+    usual = flag(s)["usual"].iloc[100]
+    up.iloc[156], down.iloc[156] = 2 * usual, usual / 2
+    assert flag(up)["score"].iloc[100] == pytest.approx(-flag(down)["score"].iloc[100])
+    with pytest.raises(StudyError, match="zero or more"):
+        flag(s - 1200)

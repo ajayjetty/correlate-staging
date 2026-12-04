@@ -200,3 +200,19 @@ Correction, still before the outcome was read: 4,175 rows have a 0% share but si
 **Random intercept, first run (seeds 23001 to 23300, 24001 to 24040): passed its marks, and is no use in the worked example.** Right model: mean 0.496, covered 37 of 40, where the plain model gives 0.418. Example: covered 1,143 of 1,200 and every term excluded 0 in 300 of 300. But the plain model covered 1,142 of 1,200 on the same seeds, with the same bias and almost the same width: the unseen level came out near zero in 458 of 600 fits, probably because logins already stand in for the trait. So it stays a library function, for outcomes that repeat, and does not go in the report.
 
 **This also weakens the earlier "93%".** The plain model covered 95.2% here against 93.2% (857 of 920) before. All 530 unused seeds together: 1,999 of 2,120 (94.3%). The small bias on plan and late invoices is still there; part of the earlier shortfall was chance.
+
+## Rows 3, 7 and 10 on real sales: pass marks and frozen code, committed before the held-out part is read (2026-12-04)
+
+Changed after looking at the practice year, and only there:
+
+- **Row 3.** Rows of one order are drawn together (`--order`); treating each row as its own sale gave ranges that contained "no change" in 7 of 30. Each part now uses the average of the two periods; weighting by one period made a price change appear from nothing, because big orders get lower prices. The made-up checks still pass (planted parts 37 to 40 of 40; corrected checks on unused seeds 18801 to 18900: 94, 94, ratio 1.396).
+- **Row 7.** Days are compared as ratios, weekdays that are usually closed are not judged, and an empty open day is always flagged. A limit of 3.5 caught more on the practice year but flagged 14.75 per 1,000 clean made-up days (bar 2), so the limit stays 5 (seeds 19401 to 19420: 1.15, passed). Learning the spread from earlier misses gave no gain and was dropped.
+- **Row 10.** `--season` lets time run faster in busy months. Practice: 9,239 purchases expected without it, 6,946 with it, 5,682 happened.
+
+| Row | Passes when, on the held-out part | Practice year, same script |
+|---|---|---|
+| 3 | 240 random halves of a month's orders: each part's range, and the total's, contains 0 in at least 216 (90%). With prices raised 10% in one half, the price range contains the planted amount in at least 216 | 215 to 225; 215: **price just missed** |
+| 7 | In each of revenue, units and orders: at most 2% of days with sales flagged; every empty open day flagged; days tripled and days cut to a third are caught, on average, at least as often as by "compare with the same weekday last week" set to flag as many days. And units on 18 January and 9 December 2011 (the two reversed giant orders) are flagged | The comparison with last week was **lost** for revenue and orders |
+| 10 | With `--season`: the range for purchases and the range for spend contain what happened; the average miss is below "same as the last 26 weeks"; the top tenth holds more later spend than ranking by all past spend and by the last 26 weeks' spend, both 95% ranges above 0 | Both totals **missed**, miss 1.104 against 1.365, ranking gain -0.001 to +0.024 |
+
+Practice says rows 7 and 10 are likely to fail at least one mark. The marks are what the tool would have to do to be worth trusting on a shop like this, so they are not lowered to fit.

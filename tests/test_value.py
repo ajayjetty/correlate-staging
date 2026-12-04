@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from correlate.config import StudyError
-from correlate.value import alive, summarise, value
+from correlate.value import alive, season_clock, summarise, value
 
 
 def test_no_repeat_purchase_means_still_active():
@@ -66,3 +66,17 @@ def test_the_range_for_the_totals_holds_the_expected_total_and_is_repeatable():
     assert t["purchases"]["low"] < c["purchases_next"].sum() < t["purchases"]["high"]
     assert t["spend"]["low"] < c["value_next"].sum() < t["spend"]["high"]
     assert t == totals(c, fit["buying"], fit["spend"], fit["weeks_ahead"])
+
+
+def test_the_season_clock_runs_faster_in_busy_months_and_sees_only_the_past():
+    days = pd.date_range("2024-01-01", "2025-12-31")
+    each = pd.Series(1, index=days).where(days.month != 12, 3)
+    d = pd.DataFrame({"time": days.repeat(each), "id": 1, "amount": 1.0})
+    end = pd.Timestamp("2025-06-01")
+    clock = season_clock(d, end, 26)
+    speed = clock.diff().dropna() * 7
+    assert speed[pd.Timestamp("2025-12-01")] / speed[pd.Timestamp("2025-07-10")] == pytest.approx(3)
+    assert speed["2024-06-02":"2025-05-31"].mean() == pytest.approx(1, abs=0.01)
+    pd.testing.assert_series_equal(clock, season_clock(d[d["time"] < end], end, 26))
+    with pytest.raises(StudyError, match="full year"):
+        season_clock(d, pd.Timestamp("2024-10-01"), 26)

@@ -41,11 +41,11 @@ def why_moved_page(r: dict, before: str, after: str) -> str:
             f"<p>{r['sales']['before']} rows in {escape(before)}, {r['sales']['after']} in {escape(after)}.</p>",
             chart,
             "<div class='tbl'><table><tr><th>Part</th><th>Amount</th><th>Interval</th><th>Reading</th></tr>" + rows + "</table></div>",
-            "<ul><li><b>volume</b>: more or fewer units in all, at the old average price.</li><li><b>mix</b>: units moving between segments, at old segment prices.</li>"
-            "<li><b>price</b>: each segment's price per unit, on the new units.</li><li><b>new and lost</b>: segments sold in only one of the two periods.</li></ul>",
+            "<ul><li><b>volume</b>: more or fewer units in all.</li><li><b>mix</b>: units moving between dearer and cheaper segments.</li>"
+            "<li><b>price</b>: each segment's price per unit. Each of these three uses the average of the two periods for everything else.</li><li><b>new and lost</b>: segments sold in only one of the two periods.</li></ul>",
         ],
         [
-            "Intervals come from resampling the rows of each period (1,000 draws). They allow for chance in which rows happened, not for errors in the records.",
+            "Intervals come from resampling the sales of each period (1,000 draws). They allow for chance in which sales happened, not for errors in the records. If one order covers several rows and its column was not named, they are too narrow.",
             "Another order of the parts gives other figures for each part, with the same total. This one is a common convention, not the only one.",
             "Checked on made-up data with planted answers only (docs/V2-CRITERIA.md).",
         ],
@@ -60,8 +60,11 @@ def anomaly_page(results: dict, source: str) -> str:
         body.append(f"<h2>{escape(str(metric))}</h2><p>{len(hits)} day(s) flagged out of {len(f)} judged.</p>")
         if len(hits):
             body.append(
-                "<div class='tbl'><table><tr><th>Day</th><th>Value</th><th>Usual for that weekday</th><th>Spreads away</th></tr>"
-                + "".join(f"<tr><td>{d.date()}</td><td>{r.value:,.2f}</td><td>{r.usual:,.2f}</td><td>{r.score:+.1f}</td></tr>" for d, r in hits.iterrows())
+                "<div class='tbl'><table><tr><th>Day</th><th>Value</th><th>Usual for that weekday</th><th>Expected between</th></tr>"
+                + "".join(
+                    f"<tr><td>{d.date()}</td><td>{r.value:,.2f}</td><td>{r.usual:,.2f}</td><td>{r.low:,.2f} and {r.high:,.2f}</td></tr>"
+                    for d, r in hits.iterrows()
+                )
                 + "</table></div>"
             )
     return page(

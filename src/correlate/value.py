@@ -29,6 +29,22 @@ def summarise(purchases: pd.DataFrame, end: pd.Timestamp, unit_days: float = 7.0
     return pd.DataFrame({"x": (n - 1).astype(float), "t_x": (last - first) / days, "T": (end - first) / days, "m": rep.reindex(first.index).fillna(0.0)})
 
 
+def season_clock(purchases: pd.DataFrame, end: pd.Timestamp, weeks: float) -> pd.Series:
+    """Time that runs faster in busy months, in weeks, one value per day. A month's speed is its purchases per day in the
+    last 52 weeks against the average. Right only for a business that was already running when the records begin: in a
+    new one, early growth or early losses would be taken for a season."""
+    year = end - pd.Timedelta(weeks=52)
+    if purchases["time"].min() > year + pd.Timedelta(days=7):
+        raise StudyError("customer value: adjusting for the season needs a full year of purchases before the end date")
+    p = purchases[(purchases["time"] >= year) & (purchases["time"] < end)]
+    per_day = p.groupby(p["time"].dt.month).size() / pd.Series(pd.date_range(year, end - pd.Timedelta(days=1)).month).value_counts()
+    if per_day.isna().any():
+        raise StudyError("customer value: a month of the last year has no purchases, so the season cannot be measured")
+    days = pd.date_range(purchases["time"].min().normalize(), end + pd.Timedelta(days=round(7 * weeks)))
+    speed = pd.Series(per_day.reindex(days.month).to_numpy() / (len(p) / 364), index=days)
+    return (speed.cumsum() - speed) / 7
+
+
 def _ll(params, x, tx, T):
     r, alpha, a, b = np.exp(params)
     one = special.betaln(a, b + x) - special.betaln(a, b) + special.gammaln(r + x) - special.gammaln(r) + r * np.log(alpha) - (r + x) * np.log(alpha + T)
@@ -145,13 +161,19 @@ def totals(c: pd.DataFrame, buying: dict, spend: dict, t: float, draws: int = 10
     return {k: {"low": float(np.quantile(v, 0.025)), "high": float(np.quantile(v, 0.975))} for k, v in (("purchases", purchases), ("spend", money))}
 
 
-def value(purchases: pd.DataFrame, end: pd.Timestamp, weeks: float = 26.0) -> tuple[pd.DataFrame, dict]:
+def value(purchases: pd.DataFrame, end: pd.Timestamp, weeks: float = 26.0, season: bool = False) -> tuple[pd.DataFrame, dict]:
     c = summarise(purchases, end)
+    ahead = weeks
+    if season:
+        clock = season_clock(purchases, end, weeks)
+        g = purchases[purchases["time"] < end].groupby("id")["time"]
+        first, last = (clock[t.reindex(c.index).dt.normalize()].to_numpy() for t in (g.min(), g.max()))
+        c["t_x"], c["T"], ahead = last - first, clock[end] - first, float(clock.iloc[-1] - clock[end])
     p = fit_buying(c)
     s = fit_spend(c)
     c["still_active"] = alive(c, p)
-    c["purchases_next"] = expected_purchases(c, p, weeks)
+    c["purchases_next"] = expected_purchases(c, p, ahead)
     c["value_next"] = c["purchases_next"] * expected_spend(c, s)
     q = c["value_next"].rank(pct=True, method="first")
     c["segment"] = np.select([c["still_active"] < 0.2, q > 0.9, q > 0.5], ["probably gone", "top 10%", "middle 40%"], "lower 50%")
-    return c, {"buying": p, "spend": s, "weeks_ahead": weeks, "totals": totals(c, p, s, weeks)}
+    return c, {"buying": p, "spend": s, "weeks_ahead": weeks, "totals": totals(c, p, s, ahead)}
