@@ -33,22 +33,27 @@ def make(seed, n=3000):
     return d
 
 
-cover = dict.fromkeys(TRUE, 0)
-total_ok = top_ok = 0
-for seed in range(21001, 21101):
-    d = make(seed)
-    c, fit = value(d, END)
-    for k in TRUE:
-        cover[k] += fit["buying"][k]["low"] <= TRUE[k] <= fit["buying"][k]["high"]
-    later = d[(d["time"] >= END) & (d["time"] < HORIZON)]
-    actual_n = later.groupby("id").size().reindex(c.index).fillna(0)
-    actual_v = later.groupby("id")["amount"].sum().reindex(c.index).fillna(0)
-    total_ok += abs(c["purchases_next"].sum() / actual_n.sum() - 1) <= 0.05
-    truth = {k: {"value": v} for k, v in TRUE.items()}
-    oracle = expected_purchases(c, truth, 26) * expected_spend(c, SPEND)
-    k = len(c) // 10
-    share = actual_v[c["value_next"].nlargest(k).index].sum() / actual_v.sum()
-    best = actual_v[pd.Series(oracle, index=c.index).nlargest(k).index].sum() / actual_v.sum()
-    top_ok += share >= 0.9 * best
-print("intervals contain true", cover, f"; totals within 5%: {total_ok}; top 10% at least 90% of best: {top_ok} (each of 100)")
-print("PASS" if all(88 <= v <= 99 for v in cover.values()) and total_ok >= 90 and top_ok >= 90 else "FAIL")
+def main():
+    cover = dict.fromkeys(TRUE, 0)
+    total_ok = top_ok = 0
+    for seed in range(21001, 21101):
+        d = make(seed)
+        c, fit = value(d, END)
+        for k in TRUE:
+            cover[k] += fit["buying"][k]["low"] <= TRUE[k] <= fit["buying"][k]["high"]
+        later = d[(d["time"] >= END) & (d["time"] < HORIZON)]
+        actual_n = later.groupby("id").size().reindex(c.index).fillna(0)
+        actual_v = later.groupby("id")["amount"].sum().reindex(c.index).fillna(0)
+        total_ok += abs(c["purchases_next"].sum() / actual_n.sum() - 1) <= 0.05
+        truth = {k: {"value": v} for k, v in TRUE.items()}
+        oracle = expected_purchases(c, truth, 26) * expected_spend(c, SPEND)
+        k = len(c) // 10
+        share = actual_v[c["value_next"].nlargest(k).index].sum() / actual_v.sum()
+        best = actual_v[pd.Series(oracle, index=c.index).nlargest(k).index].sum() / actual_v.sum()
+        top_ok += share >= 0.9 * best
+    print("intervals contain true", cover, f"; totals within 5%: {total_ok}; top 10% at least 90% of best: {top_ok} (each of 100)")
+    print("PASS" if all(88 <= v <= 99 for v in cover.values()) and total_ok >= 90 and top_ok >= 90 else "FAIL")
+
+
+if __name__ == "__main__":
+    main()

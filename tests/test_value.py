@@ -32,3 +32,20 @@ def test_too_few_repeat_buyers_are_refused():
     with pytest.raises(StudyError, match="fewer than 30"):
         value(d, pd.Timestamp("2024-06-01"))
     assert summarise(d, pd.Timestamp("2024-06-01"))["x"].sum() == 0
+
+
+def test_the_command_prints_segments_and_writes_per_customer_values(tmp_path, capsys):
+    import sys
+
+    sys.path.insert(0, "scripts")
+    from value_sweep import END, make
+
+    from correlate.cli import main
+
+    d = make(9, n=1500)
+    d = d[d["time"] < END]
+    d.assign(time=d["time"].dt.strftime("%Y-%m-%d"))[["id", "time", "amount"]].to_csv(tmp_path / "p.csv", index=False)
+    assert main(["value", str(tmp_path / "p.csv"), "--out", str(tmp_path / "o")]) == 0
+    out = capsys.readouterr().out
+    assert "top 10%" in out and "quietly stop" in out
+    assert len(pd.read_csv(tmp_path / "o" / "customer-value.csv")) > 1000

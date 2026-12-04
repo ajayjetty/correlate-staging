@@ -201,6 +201,27 @@ def cmd_promotion(a) -> int:
     return 0
 
 
+def cmd_value(a) -> int:
+    from .value import value
+
+    d = _csv(a.data, [a.id, a.time, a.amount])
+    t = pd.to_datetime(d[a.time], format="ISO8601", errors="coerce", utc=True).dt.tz_convert(None)
+    if t.isna().any():
+        raise StudyError(f"column '{a.time}': {int(t.isna().sum())} value(s) are not dates in the form YYYY-MM-DD")
+    end = pd.Timestamp(date.fromisoformat(a.end)) if a.end else t.max() + pd.Timedelta(days=1)
+    c, fit = value(pd.DataFrame({"id": d[a.id].astype(str), "time": t, "amount": _number(d, a.amount)}), end, weeks=a.weeks)
+    print(f"{len(c)} customers, purchases before {end.date()}. Next {a.weeks:g} weeks:")
+    for seg, g in c.groupby("segment"):
+        print(f"  {seg:13s} {len(g):6d} customers, expected value {g['value_next'].sum():,.2f}")
+    print("Expected values assume customers buy at a steady rate of their own and may quietly stop; check this fits your business.")
+    if a.out:
+        out = _folder(a.out)
+        out.mkdir(parents=True, exist_ok=True)
+        c.sort_values("value_next", ascending=False).to_csv(out / "customer-value.csv", index_label="id")
+        print(f"Per customer: {out / 'customer-value.csv'}")
+    return 0
+
+
 def cmd_example(a) -> int:
     path = example.make(_folder(a.folder), customers=a.customers, seed=a.seed)
     print(f"Made-up data and study file written: {path}")
@@ -296,6 +317,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--value", default="value", help="sales or another amount above zero")
     p.add_argument("--start", required=True, help="the first period of the promotion")
     p.set_defaults(fn=cmd_promotion)
+    p = sub.add_parser("value", help="who keeps buying and who is worth the most, from a list of purchases")
+    p.add_argument("data", help="CSV: one row per purchase")
+    p.add_argument("--id", default="id")
+    p.add_argument("--time", default="time")
+    p.add_argument("--amount", default="amount")
+    p.add_argument("--end", help="last day of the fitting period, YYYY-MM-DD (default: the day after the last purchase)")
+    p.add_argument("--weeks", type=float, default=26.0, help="weeks ahead (default 26)")
+    p.add_argument("--out", help="folder for a per-customer file")
+    p.set_defaults(fn=cmd_value)
     p = sub.add_parser("packs", help="list installed analysis packs")
     p.set_defaults(fn=cmd_packs)
     a = ap.parse_args(argv)
