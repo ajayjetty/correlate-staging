@@ -110,3 +110,5 @@ Daily series (spend, sales, counts). Each day is compared with the same weekday 
 | Planted spikes of 3 noise widths | published, no bar (expected to be missed often: the method is built for clear breaks) |
 | A permanent level shift of 30% | flagged within 3 days of the shift in at least 90% of series; after 8 weeks it is the new normal (published) |
 | Uses only the past | a test: changing every day after day d leaves the flags up to d unchanged |
+
+**Row 7, first run (seeds 19001 to 19020): FAILED.** False flags 17.2 per 1,000 clean days (bar 2). Spikes of 8 caught 92.3%; spikes of 3, 25.4%; level shifts within 3 days 394 of 400. Cause: the spread came from 8 values, so it is often far too small. Change: the spread now uses all 56 past days, each against its own weekday's median. Same bars, rerun on unused seeds 19101 to 19120; the first run stands as a failure.
