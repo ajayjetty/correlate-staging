@@ -21,5 +21,5 @@ Every open problem we know about, in plain words. A line leaves this file only w
 | A placebo can be given a cause verdict | 7 of 130 unused data sets (5.4%) said "effect found" for a treatment with no effect. That is about what a 95% interval allows; the refutation tests did not lower it | Measured 2026-11-29 | Treat one verdict as weak evidence; repeat on later data |
 | Intervals cover a little under 95% | 1,999 of 2,120 (94.3%) on 530 unused seeds. Cause found: a trait nobody recorded that drives the outcome. With it off, 382 of 400 (95.5%) | Measured 2026-11-30 and 2026-12-03 | Read intervals as slightly too narrow |
 | Records prepared with the future | See docs/LIMITS.md | Cannot be seen in one export | Run compare-cut on two exports |
-| Anomaly flags are weak on uneven sales | On a real shop it caught every empty day but under a third of days with three times the sales or units | Measured 2026-12-04 | Treat no flag as no news, not as all clear |
+| Anomaly flags are weak on uneven sales | On a real shop it caught every empty day but only about a third of days with three times the sales or units | Measured 2026-12-04 | Treat no flag as no news, not as all clear |
 | Customer value forecasts are unreliable | Purchases were 63% too high in one half-year, 2% too low in the next | Measured 2026-12-04 | Use the ranking, not the totals |
