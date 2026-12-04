@@ -148,6 +148,8 @@ Repeat buying as in Fader, Hardie and Lee (2005), "BG/NBD": each customer buys a
 
 **Row 10 diagnosis (seeds 21201 to 21230):** the fitted model is not off: mean ratio of predicted to actual total 1.0052 (spread 0.051). The true model itself was within 5% in only 25 of 30 (spread 0.042): actual totals vary that much at 3,000 customers, so the bar asked more than any model can give. The check stays failed; it is not replaced after the fact. A fair replacement would be a prediction interval for the total, checked on unused seeds; not built.
 
+**Row 10, prediction interval for the totals, committed before any code (2026-12-04):** the fair replacement named above. A 95% interval for the total purchases, and one for the total spend, over the next 26 weeks. It must allow for both the fitted figures being uncertain and customers behaving by chance. Same made-up process, seeds 21301 to 21400 (unused). Passes when each interval contains what happened in 88 to 99 of 100.
+
 ## Row 12, equipment failure, committed before any code (2026-12-04)
 
 A new optional `readings` table (id, time, sensor, value) gives, per sensor, the mean over the lookback window and the change (mean of the later half minus the earlier half). Made-up fleet: 400 machines, daily readings of vibration, temperature and humidity for 600 days; failure chance per week log-odds -5 + 0.8 x (vibration mean in sd units) + 0.6 x (temperature rise in sd units); humidity does nothing; after a failure the machine is repaired and vibration resets. Seeds 22001 to 22050, snapshots every 7 days, lookback 28, horizon 7, outcome repeats.
