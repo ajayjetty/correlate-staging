@@ -4,7 +4,7 @@ Every open problem we know about, in plain words. A line leaves this file only w
 
 | Issue | What happens | How often | What to do |
 |---|---|---|---|
-| Never run on real records | Every result so far is on made-up data, which is cleaner than real data | Always, until the owner's hand test | Read results on your own records with care; report what looks wrong |
+| Main study never run on real records here | Its results are on made-up data, which is cleaner than real data. Rows 3, 7, 8 and 10 have been run on real data | Until the owner's hand test | Read results on your own records with care; report what looks wrong |
 | Hidden traits bend estimates | A trait nobody recorded that drives both a feature and the outcome makes a link, and can bias a cause estimate. The example shows it on purpose (logins) | Unknown on real data | Name every confounder you can in a cause question; read the "leave one confounder out" rows |
 | Who is left shapes links | When some entities leave early, those who remain differ. Tenure can then move with staying with no effect of its own | Seen in the worked example: tenure "held up" on some seeds of the first example | Read tenure-like features as descriptions of who is left |
 | One window length | Features are counts over one lookback window. Trends inside it, order of events and seasons are not looked at | Always in V1 | Add your own features through a pack, or as entity columns |
@@ -21,3 +21,5 @@ Every open problem we know about, in plain words. A line leaves this file only w
 | A placebo can be given a cause verdict | 7 of 130 unused data sets (5.4%) said "effect found" for a treatment with no effect. That is about what a 95% interval allows; the refutation tests did not lower it | Measured 2026-11-29 | Treat one verdict as weak evidence; repeat on later data |
 | Intervals cover a little under 95% | 1,999 of 2,120 (94.3%) on 530 unused seeds. Cause found: a trait nobody recorded that drives the outcome. With it off, 382 of 400 (95.5%) | Measured 2026-11-30 and 2026-12-03 | Read intervals as slightly too narrow |
 | Records prepared with the future | See docs/LIMITS.md | Cannot be seen in one export | Run compare-cut on two exports |
+| Anomaly flags are weak on uneven sales | On a real shop it caught every empty day but under a third of days with three times the sales or units | Measured 2026-12-04 | Treat no flag as no news, not as all clear |
+| Customer value forecasts are unreliable | Purchases were 63% too high in one half-year, 2% too low in the next | Measured 2026-12-04 | Use the ranking, not the totals |

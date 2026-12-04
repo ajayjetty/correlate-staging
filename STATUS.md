@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 2026-11-29. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
+Updated: 2026-12-04. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
 
 ## Progress by version
 
@@ -112,7 +112,23 @@ Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-pla
 | 10 | Segments and lifetime value | `correlate value purchases.csv --out folder` | **One check failed**: totals within 5% in 78 of 100. Diagnosis: the model is unbiased (1.005), and even the true model manages only 25 of 30, so the bar asked too much; not replaced after the fact. Parameters and ranking passed |
 | 12 | Equipment failure | a study with a `readings` table (worked example `correlate.example_fleet`) | Passed first run: 50 of 50 on each check; ranking 0.997 of the best possible |
 
-`sh scripts/check.sh`: passed, 11 of 11 breaks caught. **Done later on 2026-12-04:** report pages for rows 8 and 10 (`--out`), and a 95% range for row 10's totals, which passed on unused seeds (95 and 96 of 100). **Next:** a random-intercept model for the 93% interval coverage (Open item 1).
+`sh scripts/check.sh`: passed, 116 tests, 11 of 11 breaks caught. Report pages for rows 8 and 10, and a 95% range for row 10's totals, were added later that day.
+
+## Proof on real data (2026-12-04), marks committed first, held-out part read once
+
+UCI Online Retail II, 2009 to 2011. Details and what was not fresh: end of `docs/V2-CRITERIA.md`. Rebuild: `scripts/real_prepare.py`, then `scripts/real_score.py`; the data stays outside the repository.
+
+| Row | Result on real data |
+|---|---|
+| 3 why did the number move | **Passed.** Needs `--order` when an order covers several rows |
+| 7 anomalies | **Failed** 3 marks. Finds empty days; otherwise about as good as "same day last week"; missed one of two known giant orders |
+| 8 test result | **Passed** on a real randomised trial (health insurance, not retail) |
+| 8 promotion | **Blocked:** no real promotion with a comparison group on this computer |
+| 10 customer value | **Failed** 2 marks. Ranking slightly better than past spend; forecast of purchases unreliable |
+
+**Random intercept (Open item 1):** built, passes its marks, makes no difference in the worked example, not in the report. Coverage on all 530 unused seeds is 94.3%, not 93%.
+
+**Next:** put the finished library results (tasks 21 to 24, 29, 30) in the report. Rows 7 and 10 need a different real data set before any new attempt counts.
 
 ## Owner list for V1
 

@@ -234,6 +234,7 @@ def cmd_value(a) -> int:
     print(
         f"  Total purchases likely {t['purchases']['low']:,.0f} to {t['purchases']['high']:,.0f}; total spend {t['spend']['low']:,.2f} to {t['spend']['high']:,.2f}"
     )
+    print("Use the ranking, not the totals: on a real shop the totals were 63% too high in one half-year and 2% too low in the next.")
     print("Expected values assume customers buy at a steady rate of their own and may quietly stop; check this fits your business.")
     if a.out:
         out = _folder(a.out)

@@ -47,7 +47,7 @@ def why_moved_page(r: dict, before: str, after: str) -> str:
         [
             "Intervals come from resampling the sales of each period (1,000 draws). They allow for chance in which sales happened, not for errors in the records. If one order covers several rows and its column was not named, they are too narrow.",
             "Another order of the parts gives other figures for each part, with the same total. This one is a common convention, not the only one.",
-            "Checked on made-up data with planted answers only (docs/V2-CRITERIA.md).",
+            "Checked on made-up data and on a year of real shop sales, where the intervals were right about 92 to 95 times in 100 when nothing had changed.",
         ],
     )
 
@@ -73,9 +73,10 @@ def anomaly_page(results: dict, source: str) -> str:
         body,
         [
             "Each day is judged only against earlier days. The first 8 weeks are history and are not judged.",
-            "Built to catch clear breaks. On made-up data it caught 99.6% of jumps of 8 noise widths and 15% of jumps of 3.",
-            "On made-up data, about 1 clean day in 800 was flagged. After a lasting change, flags continue until the new level is the usual one (about 8 weeks).",
-            "Checked on made-up data from one generator only (docs/V2-CRITERIA.md).",
+            "Built to catch clear breaks. On made-up data it caught 98.7% of jumps of 8 noise widths and 17% of jumps of 3.",
+            "On made-up data, about 1 clean day in 900 was flagged. After a lasting change, flags continue until the new level is the usual one (about 8 weeks).",
+            "On a year of real shop sales it caught every empty day, but did little better than comparing with the same day last week, and missed one known giant order.",
+            "A weekday that is usually zero, such as a closed Saturday, is not judged.",
         ],
     )
 
@@ -99,7 +100,7 @@ def test_result_page(r: dict, a: str, b: str) -> str:
         ],
         [
             "Looking at the result many times and stopping when it looks good makes chance wins likely. Decide the length of the test first.",
-            "Checked on made-up data with planted answers only (docs/V2-CRITERIA.md).",
+            "Checked on made-up data and on one real randomised trial (docs/V2-CRITERIA.md).",
         ],
     )
 
@@ -158,6 +159,6 @@ def value_page(c, fit: dict, end) -> str:
         [
             "Customers who leave on a date, such as a cancelled subscription, need the main Correlate study instead.",
             "The ranges allow for uncertain fitted figures and for chance, not for a change in the business, its prices or the season.",
-            "Checked on made-up data from the model's own process only (docs/V2-CRITERIA.md).",
+            "On a real shop, the ranking of customers was slightly better than ranking by past spend. The forecast of total purchases was not reliable: 63% too high in one half-year, 2% too low in the next. Use the ranking, not the totals.",
         ],
     )

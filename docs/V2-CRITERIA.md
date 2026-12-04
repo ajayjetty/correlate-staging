@@ -218,3 +218,13 @@ Changed after looking at the practice year, and only there:
 Practice says rows 7 and 10 are likely to fail at least one mark. The marks are what the tool would have to do to be worth trusting on a shop like this, so they are not lowered to fit.
 
 **Row 8, test result on a real randomised trial, first run: passed.** Free care 3.66 doctor visits a year (1,762 people), paying 2.59 (3,532): -1.07, range -1.30 to -0.84. Random halves of the free group: the range contains 0 in 940 of 1,000. Limits as stated above: people are inferred from neighbouring rows, families count as separate people, and the direction was known beforehand. The promotion half stays blocked on data.
+
+## Real sales, results (held-out part read once, 2026-12-04; `quality/real-sales-held.txt`)
+
+**Row 3: passed.** Nothing different: the ranges contain 0 in 220 to 228 of 240 (mark 216). Prices raised 10%: the planted amount is in the range 218 of 240 (mark 216) and seen as more than chance in 156. Built to be 95%, the ranges are right about 92 to 95% of the time, so a little narrow.
+
+**Row 7: failed, three marks.** Orders: 2.3% of days flagged (mark 2%), and the simple rule caught more (61% against 56%). Units: the reversed giant order of 18 January 2011 was **not** flagged; that of 9 December was. Met: revenue and units flagged 1.3% and 2.0% of days and beat the simple rule narrowly (21.5% against 20.5%; 28.5% against 24.5%); all 16 empty open days flagged in each series. On a shop whose days vary this much, it finds missing days and little else.
+
+**Row 10: failed, two marks.** Purchases expected 9,230 (8,957 to 9,507), happened 7,768. Average miss per customer 1.114, worse than "same as the last 26 weeks" (1.004). Met: spend range 4.27 to 4.77 million, happened 4.41; the top tenth held 63.8% of later spend, against 62.4% by all past spend (gain +0.005 to +0.021) and 61.7% by recent spend (+0.008 to +0.036). **The ranking is a small real gain; the forecast of purchases is not to be relied on.** `--season` helped on the practice year (22% too high instead of 63%) and hurt here (19% too high, against 2% too low without it). It stays an option, off by default. The figure without it was seen only after scoring and is not a pass.
+
+This held-out part is now used. Any further change needs other data to be proven.
