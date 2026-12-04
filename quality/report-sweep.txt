@@ -1,0 +1,2 @@
+done 20 of 20; sooner {'support_ticket_count': 20, 'late_invoices': 20, 'plan=basic': 20}; placebos clear {'newsletter_open_count': 1, 'webinar_invite_count': 1, 'seats': 1, 'invoiced_amount': 2}; trends clear {'newsletter_open': 2, 'webinar_invite': 0}; month fixed {'support_ticket_count': 20, 'late_invoices': 20}; third estimate agrees 20
+PASS

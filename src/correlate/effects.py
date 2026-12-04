@@ -1,4 +1,4 @@
-"""More ways to estimate an effect, all under the caller's written assumptions. Library functions; not in the report.
+"""More ways to estimate an effect, all under the caller's written assumptions. `by_group` is library only (its check failed); the rest are in the report.
 
 Rows hold `entity`, `label` (0/1), the treatment and the confounders.
 """

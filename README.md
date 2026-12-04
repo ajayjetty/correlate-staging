@@ -71,15 +71,17 @@ Open `correlate-demo/report.html` in a browser. A copy of one run is kept in [do
 | Planted effects are found and placebos are not reported, on the worked example | `tests/test_demo.py::test_every_planted_effect_is_found_and_no_placebo_holds_up`; over 30 unused seeds: every planted effect found 30 of 30; intervals contain the planted value 111 of 120; the webinar placebo wrongly got "effect found" in 3 of 30 ([quality/seed-sweep-v2.md](quality/seed-sweep-v2.md)) |
 | A real cause is recovered, and a fake one made by a confounder is not, with refutation tests | `tests/test_causal.py` |
 | Every chart has a title, labelled axes and a caption; the report runs no code | `tests/test_demo.py::test_report_charts_are_all_labelled_and_the_page_runs_no_code` |
+| Time to the outcome, sooner or later, activity trends, the month held fixed, and two more ways to read a cause question are in the report, or it says why not | `tests/test_demo.py::test_every_further_analysis_is_done_and_shown`, `tests/test_demo.py::test_an_analysis_that_does_not_fit_says_why` |
 | Intervals allow for the same entity appearing at many moments | `tests/test_stats.py::test_logit_recovers_a_known_slope_with_clustered_errors` |
 | The open engine never imports a pack; a pack sees only the past | `tests/test_boundary.py` |
 | A bad study file or bad data is refused in plain words | `tests/test_config.py`, `tests/test_history.py`, `tests/test_cli.py` |
 
-What is **not** proven yet is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Above all: Correlate has only been run on made-up data.
+What is **not** proven yet is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Above all: the main study has only been proven on made-up data. The separate tools have been scored on real data, and two of the five failed marks: see the last table of any report.
 
 ## How to read a report
 
 - **What moves with the outcome.** Each feature on its own, as an odds ratio (yes against no for a yes/no feature, per standard deviation for a number), in the earlier period and again in the later one. A link "held up" only if it shows in both, after adjusting for testing many features at once.
+- **How long, how soon, and which way activity is going.** How long entities last before the outcome, what comes with a sooner one, and whether rising or falling activity is linked with it. An analysis that does not fit your data says why.
 - **How well it predicts.** A model fitted on the earlier period, scored on the later one.
 - **Cause questions.** Only the questions you asked, each with its assumptions, an adjusted estimate, a second estimator, and three refutation tests. Passing them does not prove a cause; failing them means the estimate is not to be trusted as one.
 

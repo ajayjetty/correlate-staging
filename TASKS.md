@@ -27,16 +27,16 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 
 ## V2 (January to March 2027): deeper statistics
 
-- [x] **21.** Time to the outcome: survival curves with entities still active counted as not yet finished (library only). *Proof:* `docs/V2-CRITERIA.md`, `tests/test_v2.py`.
+- [x] **21.** Time to the outcome: survival curves with entities still active counted as not yet finished. *Proof:* `docs/V2-CRITERIA.md`, `tests/test_v2.py`.
 - [x] **22.** Hazard model with features that change over time. *Proof:* planted hazard ratio recovered.
-- [x] **23.** (library only, not in the report) Trend inside the lookback window as a feature (rising or falling activity). *Proof:* planted trend effect recovered.
-- [x] **24.** (library only, not in the report) Seasonality: the snapshot's month as an optional adjustment. *Proof:* a planted seasonal swing is not reported as a link.
+- [x] **23.** Trend inside the lookback window as a feature (rising or falling activity). *Proof:* planted trend effect recovered.
+- [x] **24.** Seasonality: the snapshot's month as an optional adjustment. *Proof:* a planted seasonal swing is not reported as a link.
 - [x] **25.** A second worked example: late payments, an outcome that repeats. *Proof:* its own seed sweep.
 - [x] **26.** Sensitivity to an unrecorded confounder (E-value) for each cause question. *Proof:* hand-worked values match.
 - [ ] **27.** (built, FAILED its criterion: 28 of 40, needed 34) Effects that differ by group, with the false discovery rate controlled. *Proof:* a planted group difference recovered; none reported on placebo groups.
 - [x] **28.** A chart of the outcome rate over snapshot moments. *Proof:* test that it is labelled.
-- [x] **29.** (library only, not in the report) Treatments with more than two levels in cause questions. *Proof:* planted dose effect recovered.
-- [x] **30.** (library only, not in the report) Doubly robust estimate beside the two in V1. *Proof:* `docs/V2-CRITERIA.md`, its own data and the discount sweep (29 of 30).
+- [x] **29.** Treatments with more than two levels in cause questions. *Proof:* planted dose effect recovered.
+- [x] **30.** Doubly robust estimate beside the two in V1. *Proof:* `docs/V2-CRITERIA.md`, its own data and the discount sweep (29 of 30).
 - [x] **31.** Interval coverage over 100 seeds reported per check. *Proof:* `quality/seed-sweep-100.md`.
 - [ ] **32.** Mutation check: break the code in ten places, a named test goes red each time. *Proof:* script output.
 - [ ] **33.** Report in a second language. *Proof:* test on headings.

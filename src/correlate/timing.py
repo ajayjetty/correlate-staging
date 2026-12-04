@@ -1,4 +1,4 @@
-"""Trend inside the lookback window, and the calendar month as an adjustment. Library functions; not in the report."""
+"""Trend inside the lookback window, and the calendar month as an adjustment."""
 
 from __future__ import annotations
 

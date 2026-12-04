@@ -128,7 +128,9 @@ UCI Online Retail II, 2009 to 2011. Details and what was not fresh: end of `docs
 
 **Random intercept (Open item 1):** built, passes its marks, makes no difference in the worked example, not in the report. Coverage on all 530 unused seeds is 94.3%, not 93%.
 
-**Next:** put the finished library results (tasks 21 to 24, 29, 30) in the report. Rows 7 and 10 need a different real data set before any new attempt counts.
+**Done 2026-12-04:** tasks 21 to 24, 29 and 30 are in the main report, with the real-data results above stated as measured (`scripts/report_sweep.py`, passed). Old figures unchanged. Group differences (task 27) stay out: that check failed.
+
+**Next:** task 37, read from a local database with a read-only query (no new software needed). Rows 7 and 10 need a different real data set before any new attempt counts. Merging `v2` into the hand-test `main` is the owner's.
 
 ## Owner list for V1
 

@@ -129,3 +129,35 @@ def estimates(bars: list[tuple[str, float, float | None, float | None]], title: 
             body.append(f'<line x1="{X(lo):.1f}" x2="{X(hi):.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="{A}" stroke-width="2"/>')
         body.append(f'<circle cx="{X(est):.1f}" cy="{y:.1f}" r="4" fill="{A}"/>')
     return _frame(title, w, h, "".join(body), caption)
+
+
+def share_over_time(curve: list[dict], title: str, x_label: str, y_label: str, caption: str) -> str:
+    """curve: {time, share, low, high} in time order; low and high may be None. Steps, starting from everyone."""
+    w, h, left, top, right, bottom = 720, 320, 60, 40, 20, 56
+    last = curve[-1]["time"]
+
+    def X(v):
+        return left + v / last * (w - left - right)
+
+    def Y(v):
+        return h - bottom - v * (h - top - bottom)
+
+    def steps(key):
+        pts, before = [(0.0, 1.0)], 1.0
+        for p in curve:
+            if p[key] is None:
+                break
+            pts += [(p["time"], before), (p["time"], p[key])]
+            before = p[key]
+        return pts
+
+    def path(pts):
+        return " ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in pts)
+
+    body = _axes(w, h, left, top, right, bottom, x_label, y_label)
+    for i in range(5):
+        body.append(_text(left - 6, Y(i / 4) + 4, f"{i * 25}%", "end"))
+        body.append(_text(X(last * i / 4), h - bottom + 16, f"{last * i / 4:.0f}", "middle"))
+    body.append(f'<polygon points="{path(steps("low") + steps("high")[::-1])}" fill="{A}" opacity="0.2"/>')
+    body.append(f'<polyline points="{path(steps("share"))}" fill="none" stroke="{A}" stroke-width="2"/>')
+    return _frame(title, w, h, "".join(body), caption)

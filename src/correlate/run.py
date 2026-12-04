@@ -9,6 +9,7 @@ from typing import Any
 from . import __version__, causal, packs, stats
 from .config import Study
 from .history import read_tables
+from .more import more
 from .packs import Pack
 from .panel import build_panel, usable_features
 
@@ -64,4 +65,5 @@ def run(study: Study, registry: dict[str, Pack] | None = None) -> dict[str, Any]
         ],
         "prediction": pred,
         "causes": causes,
+        "more": more(study, tables, rows, names),
     }

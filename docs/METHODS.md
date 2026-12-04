@@ -62,6 +62,14 @@ Verdicts:
 
 Even the first verdict holds only if the written assumptions are true. The tests can catch some mistakes. They cannot find a confounder nobody recorded.
 
+## Further analyses in the report
+
+- **How long until the outcome:** a Kaplan-Meier curve from each entity's start. Entities that started before the records begin are left out, because only those that lasted would be listed.
+- **What comes with a sooner outcome:** a Cox model with features that change over time, earlier period only. Not done when the outcome can repeat, when start dates are not reliable, or when outcome windows overlap.
+- **Rising or falling activity:** the later half of the lookback window against the earlier half, one event kind at a time, in both periods. No adjustment for testing several kinds.
+- **Calendar month held fixed:** each feature's link again with a term per month.
+- **Cause questions:** a doubly robust estimate, and the effect by amount of the treatment, with the highest amounts put together until enough outcomes fall in the top group. Neither changes the verdict.
+
 ## Thresholds
 
 Every threshold above (0.05, 1.96, ten bins, 5% overlap, 20 simulations, 4 of 20, nine in ten within 1.5 standard errors, 200 bootstrap samples, and at least 10 outcome rows in each period) is a fixed, stated choice in the code. Two were changed after seeing results on made-up seeds 1 to 20: the placebo limit (reasoned from chance, before a sweep) and the 80 percent limit (raised from 1 to 1.5 standard errors after seed 12 failed). Results on those seeds are therefore not independent evidence for them; see `docs/V2-CRITERIA.md`. They are conventional values; changing one is a change to the code and its tests.

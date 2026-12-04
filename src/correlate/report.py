@@ -86,6 +86,107 @@ def summary_lines(r: dict) -> list[str]:
     return out
 
 
+# What each separate tool did on real data, as measured. Details: the end of docs/V2-CRITERIA.md.
+REAL_DATA = [
+    (
+        "Why did the number move",
+        "why-moved",
+        "passed",
+        "On a year of real shop sales, its ranges were right about 92 to 95 times in 100 when nothing had changed.",
+    ),
+    (
+        "Days that look wrong",
+        "anomalies",
+        "failed",
+        "Caught every empty day, but did little better than comparing with the same day last week, and missed one of two known giant orders.",
+    ),
+    ("Test result", "test-result", "passed", "On one real randomised trial (health insurance, not retail)."),
+    ("Promotion", "promotion", "not tested", "No real promotion with a comparison group has been available."),
+    ("Customer value", "value", "failed", "Ranked customers slightly better than past spend did. Its forecast of purchases was not reliable."),
+]
+
+
+def _ratio(d: dict) -> str:
+    return f"not done: {escape(d['not_done'])}" if "not_done" in d else f"{_or(d['ratio'])} ({_or(d['low'])} to {_or(d['high'])})"
+
+
+def _clear(d: dict) -> bool:
+    return "not_done" not in d and (d["low"] > 1 or d["high"] < 1)
+
+
+def _further(r: dict) -> list[str]:
+    """How long until the outcome, what comes with sooner or later, and rising or falling activity. Links, not causes."""
+    m, h = r["more"], []
+    x = m["how_long"]
+    h.append("<h2>How long until the outcome</h2>")
+    if "not_done" in x:
+        h.append(f"<p>Not done: {escape(x['not_done'])}.</p>")
+    else:
+        half = f"Half had the outcome by day {x['half_by_day']:.0f}." if x["half_by_day"] else "Fewer than half had the outcome in the time covered."
+        left_out = f" {x['left_out']} were left out: they started before the records begin or after they end." if x["left_out"] else ""
+        h.append(f"<p>{half} Based on {x['entities']} entities followed from their own start.{left_out}</p>")
+        h.append(
+            charts.share_over_time(
+                x["curve"],
+                "Share still without the outcome",
+                "days since the start",
+                "share without the outcome",
+                "The line falls each time the outcome happens. The band is the 95% interval. Entities not yet followed for that long count only up to the day the records end.",
+            )
+        )
+    x = m["sooner_or_later"]
+    h.append("<h2>What comes with a sooner outcome</h2>")
+    if "not_done" in x:
+        h.append(f"<p>Not done: {escape(x['not_done'])}.</p>")
+    else:
+        h.append(
+            "<p>Earlier period only. Above 1 means the outcome tends to come sooner, with the other features and the time since the start held fixed. These are links.</p>"
+            "<div class='tbl'><table><tr><th>Feature</th><th>Ratio (yes against no, or per standard deviation)</th><th>Reading</th></tr>"
+            + "".join(
+                f"<tr><td><code>{escape(n)}</code></td><td>{_ratio(d)}</td><td>{('sooner' if d['ratio'] > 1 else 'later') if _clear(d) else 'no clear link'}</td></tr>"
+                for n, d in x.items()
+            )
+            + "</table></div>"
+        )
+    x = m["activity"]
+    h.append("<h2>Rising or falling activity</h2>")
+    if "not_done" in x:
+        h.append(f"<p>Not done: {escape(x['not_done'])}.</p>")
+    else:
+        h.append(
+            f"<p>For each kind of event: the odds of the outcome when activity is rising, comparing the later half of the {r['setup']['lookback_days']} days with the earlier half. "
+            "Above 1: rising activity comes with more of the outcome. These are links.</p>"
+            "<div class='tbl'><table><tr><th>Event</th><th>Earlier period</th><th>Later period</th><th>Reading</th></tr>"
+        )
+        for k, d in x.items():
+            if "not_done" in d:
+                h.append(f"<tr><td><code>{escape(k)}</code></td><td colspan='3'>Not done: {escape(d['not_done'])}.</td></tr>")
+                continue
+            a, b = d["train"], d["test"]
+            both = _clear(a) and _clear(b) and (a["ratio"] > 1) == (b["ratio"] > 1)
+            word = "seen in both periods" if both else ("earlier period only" if _clear(a) else "no clear link")
+            h.append(f"<tr><td><code>{escape(k)}</code></td><td>{_ratio(a)}</td><td>{_ratio(b)}</td><td>{word}</td></tr>")
+        h.append("</table></div><p class='muted'>One kind at a time, with no adjustment for testing several: one in twenty can look clear by chance.</p>")
+    return h
+
+
+def _further_cause(x: dict) -> str:
+    d, a = x["doubly_robust"], x["amounts"]
+    out = "<ul><li>Third estimate (right if either the outcome model or the treatment model is right): "
+    if "not_done" in d:
+        out += f"not done, {escape(d['not_done'])}.</li>"
+    else:
+        out += f"{d['risk_difference'] * 100:+.2f} points ({d['low'] * 100:+.2f} to {d['high'] * 100:+.2f}).</li>"
+    if "not_done" in a:
+        return out + f"<li>Does more do more? Not done: {escape(a['not_done'])}.</li></ul>"
+    return (
+        out
+        + "<li>Does more do more? Adjusted odds against the lowest amount:</li></ul><div class='tbl'><table><tr><th>Amount in the window</th><th>Rows</th><th>Odds ratio</th></tr>"
+        + "".join(f"<tr><td>{escape(v['amount'])}</td><td>{v['rows']}</td><td>{_ratio(v)}</td></tr>" for v in a["levels"])
+        + "</table></div>"
+    )
+
+
 def render(r: dict) -> str:
     meaning = _feature_meaning(r)
     s, c = r["setup"], r["counts"]
@@ -146,8 +247,9 @@ def render(r: dict) -> str:
     )
     h.append(
         "<div class='tbl'><table><tr><th>Feature</th><th>What it is</th><th>Odds ratio, earlier</th><th>Odds ratio, later</th>"
-        "<th>False discovery adjusted p, earlier</th><th>With all others held fixed</th><th>Verdict</th></tr>"
+        "<th>False discovery adjusted p, earlier</th><th>With all others held fixed</th><th>With the calendar month held fixed</th><th>Verdict</th></tr>"
     )
+    month = r["more"]["month_fixed"]
     for a in r["associations"]:
         t, te, ad = a["train"], a["test"], a["adjusted"]
 
@@ -156,7 +258,7 @@ def render(r: dict) -> str:
 
         h.append(
             f"<tr><td><code>{escape(a['feature'])}</code></td><td>{escape(meaning.get(a['feature'], ''))}</td><td>{fmt(t)}</td><td>{fmt(te)}</td>"
-            f"<td>{a['q_train']:.3g}</td><td>{fmt(ad)}</td><td class='{_verdict_class(a['verdict'])}'>{escape(a['verdict'])}</td></tr>"
+            f"<td>{a['q_train']:.3g}</td><td>{fmt(ad)}</td><td>{_ratio(month if 'not_done' in month else month[a['feature']])}</td><td class='{_verdict_class(a['verdict'])}'>{escape(a['verdict'])}</td></tr>"
         )
     h.append(
         "</table></div><p class='muted'>Many features are tested at once, so p-values are adjusted for that (Benjamini-Hochberg). "
@@ -166,6 +268,8 @@ def render(r: dict) -> str:
     unusable = [f["name"] for f in r["features"] if not f["usable"]]
     if unusable:
         h.append(f"<p class='muted'>Left out because they never vary in the earlier period: {escape(', '.join(unusable))}.</p>")
+
+    h += _further(r)
 
     p = r["prediction"]
     h.append(
@@ -225,7 +329,8 @@ def render(r: dict) -> str:
             f"<li>Unrecorded confounder: to explain the estimate away, one would need a risk ratio of about {q['e_value']:.2f} with both the treatment and the outcome (for the interval's nearer end, {q['e_value_interval']:.2f}; 1 means none is needed). Approximate.</li>"
             f"<li>Plain comparison with no adjustment: {q['naive_risk_difference'] * 100:+.2f} points. If this differs from the adjusted figure, "
             "the confounders matter.</li></ul>"
-            "<div class='tbl'><table><tr><th>Refutation test</th><th>What it does</th><th>Result</th><th>Passed</th></tr>"
+            + _further_cause(r["more"]["causes"][q["treatment"]])
+            + "<div class='tbl'><table><tr><th>Refutation test</th><th>What it does</th><th>Result</th><th>Passed</th></tr>"
         )
         for t in q["tests"]:
             h.append(
@@ -258,7 +363,15 @@ def render(r: dict) -> str:
         "<li>The later period tests whether a pattern repeats in time. It does not test whether it will hold after a change in the business.</li>"
         "<li>Features are counts and totals over a fixed window. Patterns that need finer timing are not looked for.</li></ul>"
     )
-    h.append("</main></body></html>")
+    h.append(
+        "<h2>Other Correlate tools, and how they did on real data</h2><p>They are run separately and are not part of this report. Pass marks were written before each was scored.</p>"
+        "<div class='tbl'><table><tr><th>Tool</th><th>Command</th><th>On real data</th><th>What was measured</th></tr>"
+        + "".join(
+            f"<tr><td>{escape(n)}</td><td><code>correlate {escape(cmd)}</code></td><td class='{ {'passed': 'good', 'failed': 'bad'}.get(v, 'warn') }'>{v}</td><td>{escape(t)}</td></tr>"
+            for n, cmd, v, t in REAL_DATA
+        )
+        + "</table></div></main></body></html>"
+    )
     return "".join(h)
 
 

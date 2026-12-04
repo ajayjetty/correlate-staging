@@ -243,3 +243,5 @@ Tasks 21 to 24, 29 and 30 move from library functions into the report. Existing 
 | Time-to-outcome curve | at day 365 it equals the plain share of customers still there (everyone in the example is followed longer than that) |
 | Doubly robust | within 0.5 percentage points of the adjusted figure for the discount in at least 19 of 20 |
 | Published, no bar | time taken before and after |
+
+**Finished analyses in the report, first run (seeds 33001 to 33020): passed.** All 20 done; old figures identical on seed 11; tickets, late invoices and plan sooner 20 of 20 each; placebos clear at most 2 of 20; trends with nothing planted clear 2 and 0; month held fixed 20 and 20; third estimate agrees 20 of 20; the curve equals the plain share at day 365. Time on the example: 9.3 seconds before, 10.7 after.

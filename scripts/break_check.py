@@ -89,6 +89,41 @@ BREAKS = [
         "This drives the outcome.",
         "tests/test_demo.py::test_report_charts_are_all_labelled_and_the_page_runs_no_code",
     ),
+    (
+        "a price change appears from nothing",
+        "drivers.py",
+        "price = float(((q0s + q1s) / 2 * (p1 - p0)).sum())",
+        "price = float((q1s * (p1 - p0)).sum())",
+        "tests/test_drivers.py::test_swapping_the_periods_swaps_the_signs",
+    ),
+    (
+        "rows of one order are counted as separate sales",
+        "drivers.py",
+        'if "order" in d.columns else',
+        "if False else",
+        "tests/test_drivers.py::test_rows_of_one_order_are_drawn_together",
+    ),
+    (
+        "an empty open day is not flagged",
+        "anomaly.py",
+        "away = np.log(now / base)",
+        "away = now / base - 1",
+        "tests/test_anomaly.py::test_a_closed_weekday_is_not_judged_and_an_empty_open_day_is_flagged",
+    ),
+    (
+        "the season sees later purchases",
+        "value.py",
+        'p = purchases[(purchases["time"] >= year) & (purchases["time"] < end)]',
+        'p = purchases[purchases["time"] >= year]',
+        "tests/test_value.py::test_the_season_clock_runs_faster_in_busy_months_and_sees_only_the_past",
+    ),
+    (
+        "entities from before the records count in the time curve",
+        "more.py",
+        "used = starts[(starts >= begin.normalize()) & (starts <= end)]",
+        "used = starts[starts <= end]",
+        "tests/test_demo.py::test_every_further_analysis_is_done_and_shown",
+    ),
 ]
 
 failed = 0
