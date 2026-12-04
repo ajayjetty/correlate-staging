@@ -50,3 +50,28 @@ def why_moved_page(r: dict, before: str, after: str) -> str:
             "Checked on made-up data with planted answers only (docs/V2-CRITERIA.md).",
         ],
     )
+
+
+def anomaly_page(results: dict, source: str) -> str:
+    """results: metric -> DataFrame from anomaly.flag."""
+    body = []
+    for metric, f in results.items():
+        hits = f[f["flagged"]]
+        body.append(f"<h2>{escape(str(metric))}</h2><p>{len(hits)} day(s) flagged out of {len(f)} judged.</p>")
+        if len(hits):
+            body.append(
+                "<div class='tbl'><table><tr><th>Day</th><th>Value</th><th>Usual for that weekday</th><th>Spreads away</th></tr>"
+                + "".join(f"<tr><td>{d.date()}</td><td>{r.value:,.2f}</td><td>{r.usual:,.2f}</td><td>{r.score:+.1f}</td></tr>" for d, r in hits.iterrows())
+                + "</table></div>"
+            )
+    return page(
+        f"Days that look wrong in {source}",
+        "A flag means a day sits far from the same weekday in the 8 weeks before it. It is a reason to look, not proof that something is wrong.",
+        body,
+        [
+            "Each day is judged only against earlier days. The first 8 weeks are history and are not judged.",
+            "Built to catch clear breaks. On made-up data it caught 99.6% of jumps of 8 noise widths and 15% of jumps of 3.",
+            "On made-up data, about 1 clean day in 800 was flagged. After a lasting change, flags continue until the new level is the usual one (about 8 weeks).",
+            "Checked on made-up data from one generator only (docs/V2-CRITERIA.md).",
+        ],
+    )

@@ -37,3 +37,15 @@ def test_refuses_gaps_short_series_and_blanks():
         flag(s.iloc[:50])
     with pytest.raises(StudyError, match="blank"):
         flag(s.where(s.index != s.index[90]))
+
+
+def test_the_command_lists_flagged_days_and_writes_a_page(tmp_path, capsys):
+    from correlate.cli import main
+
+    s = series()
+    s.iloc[150] *= 2
+    pd.DataFrame({"date": s.index.strftime("%Y-%m-%d"), "spend": s.to_numpy()}).to_csv(tmp_path / "d.csv", index=False)
+    assert main(["anomalies", str(tmp_path / "d.csv"), "--out", str(tmp_path / "o")]) == 0
+    assert str(s.index[150].date()) in capsys.readouterr().out
+    html = (tmp_path / "o" / "anomalies.html").read_text()
+    assert "<script" not in html and "reason to look" in html

@@ -116,6 +116,39 @@ def cmd_why_moved(a) -> int:
     return 0
 
 
+def cmd_anomalies(a) -> int:
+    from .anomaly import flag
+    from .pages import anomaly_page
+
+    path = Path(a.series)
+    if not path.is_file():
+        raise StudyError(f"file not found: {path}")
+    d = pd.read_csv(path, encoding="utf-8-sig")
+    if a.date not in d.columns:
+        raise StudyError(f"{path.name}: column '{a.date}' not found. Columns are: {', '.join(d.columns)}")
+    dates = pd.to_datetime(d[a.date], format="ISO8601", errors="coerce")
+    if dates.isna().any():
+        raise StudyError(f"{path.name}: {int(dates.isna().sum())} value(s) in '{a.date}' are not dates in the form YYYY-MM-DD")
+    metrics = [c for c in d.columns if c != a.date]
+    results = {}
+    for m in metrics:
+        v = pd.to_numeric(d[m], errors="coerce")
+        if v.isna().any():
+            raise StudyError(f"{path.name}: column '{m}' has {int(v.isna().sum())} value(s) that are not numbers")
+        results[m] = flag(pd.Series(v.to_numpy(), index=pd.DatetimeIndex(dates)))
+        hits = results[m][results[m]["flagged"]]
+        print(
+            f"{m}: {len(hits)} of {len(results[m])} judged days flagged"
+            + ("".join(f"\n  {i.date()}  {r.value:,.2f} (usual {r.usual:,.2f})" for i, r in hits.iterrows()))
+        )
+    if a.out:
+        out = _folder(a.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "anomalies.html").write_text(anomaly_page(results, path.name), encoding="utf-8")
+        print(f"Report: {out / 'anomalies.html'}")
+    return 0
+
+
 def cmd_example(a) -> int:
     path = example.make(_folder(a.folder), customers=a.customers, seed=a.seed)
     print(f"Made-up data and study file written: {path}")
@@ -191,6 +224,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--out", help="folder for a report page and a results file")
     p.set_defaults(fn=cmd_why_moved)
+    p = sub.add_parser("anomalies", help="flag days that look wrong in daily series")
+    p.add_argument("series", help="CSV: a date column and one column per daily series")
+    p.add_argument("--date", default="date", help="date column (default: date)")
+    p.add_argument("--out", help="folder for a report page")
+    p.set_defaults(fn=cmd_anomalies)
     p = sub.add_parser("packs", help="list installed analysis packs")
     p.set_defaults(fn=cmd_packs)
     a = ap.parse_args(argv)
