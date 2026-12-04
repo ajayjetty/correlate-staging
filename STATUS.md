@@ -98,6 +98,8 @@ Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-pla
 5. `main` carries wrong claims and figures, listed above; the owner decides whether the hand test uses `main` or `v2`.
 6. My saved notes on this computer still hold the 11-30 no-Actions rule; updating them was refused here.
 
+**Row 12 moved to Correlate Packs (desk, 2026-12-04).** It was already built here before the move: the `readings` table is general core (sensors, scores, balances) and stays; the made-up fleet (`src/correlate/example_fleet.py`, `scripts/fleet_sweep.py`, `tests/test_fleet.py`) can move to the packs repo if that lane wants it. Rows here now: 3, 7, 8, 10.
+
 **Desk rows built 2026-12-04 (each: criteria first in `docs/V2-CRITERIA.md`, made-up data only, nothing run on real records):**
 
 | Row | What | Command | Result |
@@ -108,7 +110,7 @@ Before pushing to `main` or a pull request: run the desk's meter (`OpenJetty-pla
 | 10 | Segments and lifetime value | `correlate value purchases.csv --out folder` | **One check failed**: totals within 5% in 78 of 100. Diagnosis: the model is unbiased (1.005), and even the true model manages only 25 of 30, so the bar asked too much; not replaced after the fact. Parameters and ranking passed |
 | 12 | Equipment failure | a study with a `readings` table (worked example `correlate.example_fleet`) | Passed first run: 50 of 50 on each check; ranking 0.997 of the best possible |
 
-`sh scripts/check.sh`: passed, 11 of 11 breaks caught. **Next:** report pages for rows 8 and 10, a command for the fleet example, and a prediction interval for row 10's totals checked on unused seeds.
+`sh scripts/check.sh`: passed, 11 of 11 breaks caught. **Next:** report pages for rows 8 and 10, and a prediction interval for row 10's totals checked on unused seeds.
 
 ## Owner list for V1
 
