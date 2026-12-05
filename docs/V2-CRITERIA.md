@@ -282,3 +282,14 @@ practice part: the method is not adapted to this data, so the whole file is scor
 Same marks as the first real data set. The known weakness carries over: one person's orders in a month are drawn
 separately, so a person who buys often makes the ranges a little narrow. A fail is reported as a fail; marks are not
 changed after the file is opened.
+
+## Row 3 on the second real data set, result (scored once, 2026-12-05; `quality/real-amazon-held.txt`)
+
+**Passed.** Script and code exactly as frozen in 54deb2f; file md5 matched the record. 1,850,717 rows read, none set
+aside. 62 months scored (2018-01 to 2023-02); 6 later months had orders on fewer than 28 days and were not scored. The
+record says 2018 through 2022; the file also holds rows from 2023 and one month in 2024, which the declared rule
+handled. Nothing different: the ranges contain 0 in 232 to 240 of 248 (mark 224). Prices raised 10%: the planted
+amount is in the range 231 of 248 (mark 224) and seen as more than chance in 240. Built to be 95%, the ranges were
+right about 94% to 97% of the time here. Run time 8 min 27 s, peak memory 1.49 GB, one core.
+
+This file is now used for row 3. Any later change to the method needs other data to be proven.

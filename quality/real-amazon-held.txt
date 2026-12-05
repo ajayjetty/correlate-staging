@@ -1,0 +1,5 @@
+1,850,717 rows read; 1,850,717 used; set aside: {'date not readable': 0, 'price not readable': 0, 'quantity not readable': 0, 'user blank': 0, 'quantity zero or less': 0, 'price below zero': 0}
+months scored: 62 (2018-01 to 2023-02); not scored: ['2023-03', '2023-05', '2023-06', '2023-07', '2023-09', '2024-08']
+random halves of a month's orders: interval contains 0, of 248: {'volume': 234, 'mix': 232, 'price': 235, 'new and lost': 240, 'change': 233}
+prices raised 10% in one half: interval contains the planted amount 231, excludes 0 240, of 248
+mark: at least 224 of 248 on every line above. PASSED

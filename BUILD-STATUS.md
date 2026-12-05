@@ -40,6 +40,13 @@ little narrow. Rows of one order must be grouped (`--order`); without it the ran
   run-heavy.sh): identical to the 12-04 record, line for line (volume 225, mix 228, price 220, new and lost 222,
   change 223 of 240; planted price 218, more than chance 156). This repeats a score already read; it is not a new attempt.
 
+## Second real data set (2026-12-05): passed
+
+Open e-commerce 1.0 (`amazon-purchases.csv`, 5,027 US Amazon users, CC0), scored once with the script frozen before
+the download (54deb2f). 62 months, 248 random halves: ranges contain "no change" in 232 to 240 (mark 224); planted 10%
+price rise contained in 231 (mark 224), seen as more than chance in 240. Output: `quality/real-amazon-held.txt`.
+Build 3 has now passed on two real data sets from two different businesses.
+
 ## Next
 
 1. Fix the PROJECTS-STATUS row 3 status to "Passed on real sales (UCI Online Retail II, 12-04)" (controller's file).
@@ -57,7 +64,7 @@ little narrow. Rows of one order must be grouped (`--order`); without it the ran
 
 ## Only Ajay can decide
 
-- Whether row 3 counts as done on one real data set, or needs a second before it is sold as proven.
+- Whether row 3, now passed on two real data sets, is called proven.
 - Merging Correlate `v2` into the hand-test `main` (unchanged from the Correlate lane's list).
 
 No paid run is needed for this build: it calls no model.
