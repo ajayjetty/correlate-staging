@@ -1,6 +1,7 @@
-# Build 7: anomaly detection (status 2026-12-05)
+# Build 7: anomaly detection (status 2026-12-05): CLOSED, "finds empty days; weak otherwise"
 
-Branch `build/b07-anomaly`, cut from Correlate `v2` at df06b7e. No code changed on this branch.
+Branch `build/b07-anomaly`, cut from Correlate `v2` at df06b7e. Two fix attempts were made and both failed; the code is
+the same as `v2` (reverted). The branch adds only records: criteria, scripts, scored results and this file.
 
 ## What it does
 
@@ -23,7 +24,8 @@ PROJECTS-STATUS.md row 7 ("passed on its third run, made-up data only") is out o
 
 ## Tested today (2026-12-05, this worktree, free, through run-heavy.sh)
 
-- `sh scripts/check.sh`: ruff, format, vulture all clean; 136 tests passed; 17 of 17 breaks caught (one is "an empty open day is not flagged").
+- `sh scripts/check.sh`: ruff, format, vulture all clean; 136 tests passed; 17 of 17 breaks caught (one is "an empty open day is not flagged"). Rerun after both reverts, same result.
+- Old code on the unused V3 seeds 25001: 1.39 false flags per 1,000, spikes of 8 caught 99.1%, shifts within 3 days 386 of 400: PASS.
 - `scripts/anomaly_sweep.py 19201` on the current code: 1.32 false flags per 1,000, spikes of 8 caught 98.7% (3,948 of 4,000), spikes of 3 16.6%, shifts within 3 days 383 of 400: PASS. These differ from the run-3 figures above because the method changed after run 3 (the real-sales changes). These seeds were seen before, so this is a reproduction, not a new proof.
 
 ## Real data on this computer, checked for a second proof
@@ -49,7 +51,7 @@ None is suitable. A fair proof needs daily spend, transactions or metrics with t
 
 Fix written down with its pass marks before any code: leave empty open days out of the history; scale the usual by the last 7 open days' level. Christmas stays unhandled.
 
-## The fix, scored once (2026-12-05): failed, reverted
+## Attempt 1: the fix, scored once (2026-12-05): failed, reverted
 
 Built at d9014fd, scored once on unused seeds 19601 to 19820, no tuning after (`quality/anomaly-fix-scored.txt`):
 
@@ -60,6 +62,21 @@ Built at d9014fd, scored once on unused seeds 19601 to 19820, no tuning after (`
 
 **The benefit of any fix on real sales is unproven until a labelled real set exists.** The Numenta benchmark is skipped: its data has no licence of its own, and it has too few labelled windows.
 
+## Attempt 2 (V3, the final declared attempt), scored once (2026-12-05): failed, reverted
+
+- Change: the spread measured around the same level-adjusted usual, over the last W judged days (until M exist, the old spread). Criteria, development seeds (26001, 26101, 26201) and scored seeds (25001, 25101, 25201) written at 7dd94a6, before any code.
+- Settings chosen on development seeds only: no setting met every bar; W = 84, M = 14 had the smallest worst miss (tied with M = 28, broken by fewer false flags). Frozen at 0470b31.
+- Scored once (`quality/anomaly-v3-scored.txt`), against the old code on the same seeds: spikes of 8 caught 79.8% (old 99.1%); shift within 3 days 45.0% (old 96.5%); spike after a closure 87.0% (old 99.0%); rises in a season 56.5% (old 87.2%). Passed: false flags 0.20 and 0.25 per 1,000; drops in a season 96.7%.
+- Cause, read after scoring: the spread now counts the usual's own error, so it is wider; with the limit at 5, spikes of 8 noise widths stay inside the band. The level factor absorbs a lasting shift within about four days.
+- Reverted. Row 7 stops, as declared before the attempt.
+
+| Attempt | What changed | Result |
+|---|---|---|
+| 1 | Empty days out of the history; usual follows the last 7 days | Failed: false flags 2.64 per 1,000, rises in a season 63.2% |
+| 2 (final) | Plus the spread measured around that usual | Failed: spikes 79.8%, shifts 45.0%, closures 87.0%, rises 56.5% |
+
+**The benefit of any change on real sales is unproven until a labelled real set exists.**
+
 ## Numenta Anomaly Benchmark (read only, nothing downloaded)
 
 - Licence: the repository is MIT ("Copyright 2014-2024 Numenta Inc."), commercial use allowed with the notice kept. No separate licence for the data; the MIT grant names "the Software" and does not say it covers the data. Subsets come from third parties (AWS CloudWatch, NYC Taxi and Limousine Commission, Minnesota DOT, Twitter mentions, an unnamed ad exchange) with no terms stated for them.
@@ -69,11 +86,8 @@ Built at d9014fd, scored once on unused seeds 19601 to 19820, no tuning after (`
 
 ## What is next
 
-1. Build 7 stays as it was: it finds empty days; otherwise it is weak on uneven sales (KNOWN_ISSUES.md).
-2. A second attempt, if wanted, needs new marks and new unused seeds first; the cause above points to measuring the spread against the level-scaled usual.
-3. A real proof needs daily spend, sales or counts with the wrong days marked, over a year or more. None is on disk.
+Nothing on this build. Build 7 is recorded as "finds empty days; weak otherwise" (KNOWN_ISSUES.md already says to treat no flag as no news). A real proof would need daily spend, sales or counts with the wrong days marked, over a year or more; none is on disk.
 
 ## Only Ajay can decide
 
-- Whether a second attempt is made, and where labelled daily data could come from; or accept build 7 as "finds empty days; weak otherwise".
-- No paid test is needed for this build: it has no model calls.
+- Whether build 7 is ever reopened, which would need labelled real daily data first.
