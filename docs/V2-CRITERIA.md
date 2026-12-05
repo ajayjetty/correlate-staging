@@ -255,3 +255,30 @@ Passes when, on the worked example: nothing is listed on the clean records (seed
 ## Tasks 39 and 40, the setup page, committed before any code (2026-12-04)
 
 `correlate setup <folder>` serves a page on this computer only. Passes when: on the worked example's CSV files, with no file or column renamed, the page's own suggestions need no correction to give a study that `correlate check` accepts and whose planted effects come back (13 of 13); with every column and file renamed to meaningless names the column suggestions are the same (they come from types and values, never from words); a wrong choice gives the plain error on the page and keeps what was filled in; an existing study file is never replaced without a tick; a request without the page's own key, or from another site's name, is refused; the page works with no scripts, has a label on every field, and does not run off a phone-width screen.
+
+## Row 3 on a second real data set: marks and frozen code, committed before the file is downloaded (2026-12-05)
+
+Data: Open e-commerce 1.0 (Berke and others, 2023, Harvard Dataverse doi:10.7910/DVN/YGLYDY, file 7616235
+`amazon-purchases.csv`, 313,070,173 bytes, md5 3549d72735b1211ab009ff0177b94bd9, CC0 1.0). Purchases by 5,027 US
+Amazon users, 2018 to 2022. Documented columns, read from the Dataverse record only: Survey ResponseID, Order date,
+Shipping address state, Purchase price per unit, Quantity, ASIN/ISBN (Product Code), Title, Category. Not downloaded
+when this was written; no row of it has been seen by this session. Builds 4 and 5 plan to use the same file for other
+questions; that does not touch this test, which scores only the price, volume and mix split.
+
+How it maps: units = Quantity; amount = price per unit times Quantity; segment = Category (blank kept as its own
+segment); month from Order date. **The file has no order number**, so one person's rows on one day count as one order.
+Rows with an unreadable date, price, quantity or person, a quantity of zero or less, or a negative price are set aside
+and counted in the output. A month is scored only if it has orders on at least 28 days.
+
+Script: `scripts/real_score_amazon.py`, frozen in this commit; `src/correlate/drivers.py` unchanged since 8822f87. No
+practice part: the method is not adapted to this data, so the whole file is scored once.
+
+| Passes when | Mark |
+|---|---|
+| For each scored month, 4 random halves of its orders: each part's 95% range (volume, mix, price, new and lost) and the total's contains 0 | at least 90% of all halves, on every part |
+| Same halves with prices raised 10% in one half: the price range contains the planted amount | at least 90% of all halves |
+| Published, no mark | how many halves see the planted price rise as more than chance; rows set aside by reason; run time |
+
+Same marks as the first real data set. The known weakness carries over: one person's orders in a month are drawn
+separately, so a person who buys often makes the ranges a little narrow. A fail is reported as a fail; marks are not
+changed after the file is opened.

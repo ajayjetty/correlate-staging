@@ -47,6 +47,12 @@ little narrow. Rows of one order must be grouped (`--order`); without it the ran
    line-level sales (order, item or segment, units, amount, date) from a different business, ideally one with a known
    price change, licensed for commercial use. None found on this computer: the other retail files on disk are copies
    of the same UCI set.
+   **Ready (12-05):** a second-data-set test on Open e-commerce 1.0 (`amazon-purchases.csv`, 313 MB, CC0, Harvard
+   Dataverse file 7616235), the same download builds 4 and 5 are waiting on. Marks and frozen script committed before
+   download (end of `docs/V2-CRITERIA.md`, `scripts/real_score_amazon.py`); the script ran end to end on a small
+   made-up file in the documented column layout. Runs once the file is on disk:
+   `PYTHONPATH=src .venv/bin/python scripts/real_score_amazon.py <path to amazon-purchases.csv>` through run-heavy.sh.
+   The file has no order number, so one person's rows on one day are taken as one order.
 3. Ranges run slightly narrow (92% to 95%). Not claimed as 95%; the report already says what was measured.
 
 ## Only Ajay can decide
