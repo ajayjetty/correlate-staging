@@ -324,3 +324,5 @@ If this attempt fails, row 7 stops and is recorded as "finds empty days; weak ot
 | Uses only the past; every existing test and break | pass; plus the closure test and break from the first fix |
 
 "The old code" is the code at the branch tip before V3 (5d64209), run on the same scored seeds in the same session; its figures are published beside V3's. Points are percentage points. The practice year is rerun and published, not a pass. The benefit on real sales stays unproven until a labelled real set exists.
+
+**V3 settings, chosen on the development seeds (`quality/anomaly-v3-dev.txt`), before scoring.** No setting met every bar. Worst miss against a bar, in points: W 28 / M 14: 44.7 (rises in a season 45.3%); 28/28: 44.4; 56/14: 39.2; 56/28: 39.0; 84/14 and 84/28: 37.8 each (shift within 3 days 52.3%). The rule did not say how to break a tie; the tie is broken by the rule's own first measure, fewest clean false flags: **W = 84, M = 14** (0.21 per 1,000, against 0.29). Development results already show it is likely to fail; it is scored anyway, once, as declared.

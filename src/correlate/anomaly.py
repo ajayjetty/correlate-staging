@@ -13,7 +13,7 @@ import pandas as pd
 from .config import StudyError
 
 WEEKS, LIMIT, SCALE = 8, 5.0, 1.4826
-RECENT, MIN_RECENT = 56, 28
+RECENT, MIN_RECENT = 84, 14
 
 
 def flag(series: pd.Series, weeks: int = WEEKS, limit: float = LIMIT, recent: int = RECENT, min_recent: int = MIN_RECENT) -> pd.DataFrame:

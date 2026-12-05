@@ -1,0 +1,54 @@
+### W=28 M=14
+clean: 62 false flags in 137600 judged days (0.45 per 1,000)
+spikes of 8: 3145 of 4000 (78.6%); spikes of 3: 142 of 4000 (3.5%)
+level shift flagged within 3 days: 192 of 400; flags from 9 weeks after the shift: 11 in 54088 days
+FAIL
+closures: spike after a closure caught 328 of 400 (82.0%); empty days flagged 800 of 800
+rising season: 54 false flags in 137600 judged days (0.39 per 1,000)
+   spikes of 8 during the rise: up 917 of 2023 (45.3%), down 1754 of 1977 (88.7%)
+closures FAIL | rising season FAIL
+### W=28 M=28
+clean: 73 false flags in 137600 judged days (0.53 per 1,000)
+spikes of 8: 3171 of 4000 (79.3%); spikes of 3: 153 of 4000 (3.8%)
+level shift flagged within 3 days: 192 of 400; flags from 9 weeks after the shift: 11 in 54088 days
+FAIL
+closures: spike after a closure caught 328 of 400 (82.0%); empty days flagged 800 of 800
+rising season: 70 false flags in 137600 judged days (0.51 per 1,000)
+   spikes of 8 during the rise: up 922 of 2023 (45.6%), down 1754 of 1977 (88.7%)
+closures FAIL | rising season FAIL
+### W=56 M=14
+clean: 32 false flags in 137600 judged days (0.23 per 1,000)
+spikes of 8: 3221 of 4000 (80.5%); spikes of 3: 92 of 4000 (2.3%)
+level shift flagged within 3 days: 206 of 400; flags from 9 weeks after the shift: 3 in 54088 days
+FAIL
+closures: spike after a closure caught 343 of 400 (85.8%); empty days flagged 800 of 800
+rising season: 35 false flags in 137600 judged days (0.25 per 1,000)
+   spikes of 8 during the rise: up 1027 of 2023 (50.8%), down 1851 of 1977 (93.6%)
+closures FAIL | rising season FAIL
+### W=56 M=28
+clean: 43 false flags in 137600 judged days (0.31 per 1,000)
+spikes of 8: 3247 of 4000 (81.2%); spikes of 3: 103 of 4000 (2.6%)
+level shift flagged within 3 days: 206 of 400; flags from 9 weeks after the shift: 3 in 54088 days
+FAIL
+closures: spike after a closure caught 343 of 400 (85.8%); empty days flagged 800 of 800
+rising season: 51 false flags in 137600 judged days (0.37 per 1,000)
+   spikes of 8 during the rise: up 1032 of 2023 (51.0%), down 1851 of 1977 (93.6%)
+closures FAIL | rising season FAIL
+### W=84 M=14
+clean: 29 false flags in 137600 judged days (0.21 per 1,000)
+spikes of 8: 3240 of 4000 (81.0%); spikes of 3: 77 of 4000 (1.9%)
+level shift flagged within 3 days: 209 of 400; flags from 9 weeks after the shift: 3 in 54088 days
+FAIL
+closures: spike after a closure caught 346 of 400 (86.5%); empty days flagged 800 of 800
+rising season: 31 false flags in 137600 judged days (0.23 per 1,000)
+   spikes of 8 during the rise: up 1161 of 2023 (57.4%), down 1901 of 1977 (96.2%)
+closures FAIL | rising season FAIL
+### W=84 M=28
+clean: 40 false flags in 137600 judged days (0.29 per 1,000)
+spikes of 8: 3266 of 4000 (81.7%); spikes of 3: 88 of 4000 (2.2%)
+level shift flagged within 3 days: 209 of 400; flags from 9 weeks after the shift: 3 in 54088 days
+FAIL
+closures: spike after a closure caught 346 of 400 (86.5%); empty days flagged 800 of 800
+rising season: 47 false flags in 137600 judged days (0.34 per 1,000)
+   spikes of 8 during the rise: up 1166 of 2023 (57.6%), down 1901 of 1977 (96.2%)
+closures FAIL | rising season FAIL
