@@ -47,7 +47,18 @@ None is suitable. A fair proof needs daily spend, transactions or metrics with t
 | Cuts to a third caught less than "same weekday last week" | Same season lag: cuts caught 29% in Sep to Nov against 50% in Feb to Aug |
 | 18 Jan 2011 giant order missed | Empty days (closures) enter the history as infinite deviations and widen the band for 8 weeks: units must reach 5.24 times usual after a closure against 4.06 without. 18 Jan is 2 to 3 weeks after the Christmas closure. Mixed with season, so an association |
 
-Fix written down with its pass marks, before any code: leave empty open days out of the history; scale the usual by the last 7 open days' level. Christmas stays unhandled. Code not changed yet.
+Fix written down with its pass marks before any code: leave empty open days out of the history; scale the usual by the last 7 open days' level. Christmas stays unhandled.
+
+## The fix, scored once (2026-12-05): failed, reverted
+
+Built at d9014fd, scored once on unused seeds 19601 to 19820, no tuning after (`quality/anomaly-fix-scored.txt`):
+
+- Failed: clean false flags 2.64 per 1,000 (bar 2); rises during a rising season caught 63.2% (bar 90%; the old code got 87.9%).
+- Passed: spikes of 8 caught 98.4%; a 30% shift flagged within 3 days in 369 of 400; a spike after a closure caught 98.5% (the old code got 99.0%, so the closures change made no measurable difference on made-up data); drops during a rising season caught 93.5% (the old code got 79.2%).
+- Cause, read after scoring: the usual now follows the level, but the spread is still measured against the lagging weekday median, so rises fall inside a band that is too wide. The level factor also adds noise that the spread does not count.
+- Reverted at 5d64209. The branch tip is the code as before the fix: 136 tests pass, 17 of 17 breaks caught.
+
+**The benefit of any fix on real sales is unproven until a labelled real set exists.** The Numenta benchmark is skipped: its data has no licence of its own, and it has too few labelled windows.
 
 ## Numenta Anomaly Benchmark (read only, nothing downloaded)
 
@@ -58,11 +69,11 @@ Fix written down with its pass marks, before any code: leave empty open days out
 
 ## What is next
 
-1. Ajay decides whether the two-change fix is built (free, made-up checks only; real-sales benefit stays unproven).
-2. A real proof needs daily spend, sales or counts with the wrong days marked, over a year or more. None is on disk, and Numenta does not provide it.
-3. Or keep the build as it is, with the known issue stated (KNOWN_ISSUES.md).
+1. Build 7 stays as it was: it finds empty days; otherwise it is weak on uneven sales (KNOWN_ISSUES.md).
+2. A second attempt, if wanted, needs new marks and new unused seeds first; the cause above points to measuring the spread against the level-scaled usual.
+3. A real proof needs daily spend, sales or counts with the wrong days marked, over a year or more. None is on disk.
 
 ## Only Ajay can decide
 
-- Build the fix or not; where labelled daily data could come from; or accept build 7 as "finds empty days; weak otherwise".
+- Whether a second attempt is made, and where labelled daily data could come from; or accept build 7 as "finds empty days; weak otherwise".
 - No paid test is needed for this build: it has no model calls.
