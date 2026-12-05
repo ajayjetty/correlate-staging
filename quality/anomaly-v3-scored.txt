@@ -1,0 +1,21 @@
+# Row 7 V3, scored once at 0470b31 (2026-12-05)
+## V3: anomaly_sweep.py 25001
+clean: 27 false flags in 137600 judged days (0.20 per 1,000)
+spikes of 8: 3194 of 4000 (79.8%); spikes of 3: 89 of 4000 (2.2%)
+level shift flagged within 3 days: 180 of 400; flags from 9 weeks after the shift: 0 in 54506 days
+FAIL
+## V3: anomaly_fix_sweep.py 25101 25201
+closures: spike after a closure caught 348 of 400 (87.0%); empty days flagged 800 of 800
+rising season: 35 false flags in 137600 judged days (0.25 per 1,000)
+   spikes of 8 during the rise: up 1155 of 2046 (56.5%), down 1890 of 1954 (96.7%)
+closures FAIL | rising season FAIL
+## Old code (5d64209): anomaly_sweep.py 25001
+clean: 191 false flags in 137600 judged days (1.39 per 1,000)
+spikes of 8: 3962 of 4000 (99.1%); spikes of 3: 644 of 4000 (16.1%)
+level shift flagged within 3 days: 386 of 400; flags from 9 weeks after the shift: 76 in 54506 days
+PASS
+## Old code (5d64209): anomaly_fix_sweep.py 25101 25201
+closures: spike after a closure caught 396 of 400 (99.0%); empty days flagged 800 of 800
+rising season: 255 false flags in 137600 judged days (1.85 per 1,000)
+   spikes of 8 during the rise: up 1785 of 2046 (87.2%), down 1566 of 1954 (80.1%)
+closures PASS | rising season FAIL

@@ -326,3 +326,18 @@ If this attempt fails, row 7 stops and is recorded as "finds empty days; weak ot
 "The old code" is the code at the branch tip before V3 (5d64209), run on the same scored seeds in the same session; its figures are published beside V3's. Points are percentage points. The practice year is rerun and published, not a pass. The benefit on real sales stays unproven until a labelled real set exists.
 
 **V3 settings, chosen on the development seeds (`quality/anomaly-v3-dev.txt`), before scoring.** No setting met every bar. Worst miss against a bar, in points: W 28 / M 14: 44.7 (rises in a season 45.3%); 28/28: 44.4; 56/14: 39.2; 56/28: 39.0; 84/14 and 84/28: 37.8 each (shift within 3 days 52.3%). The rule did not say how to break a tie; the tie is broken by the rule's own first measure, fewest clean false flags: **W = 84, M = 14** (0.21 per 1,000, against 0.29). Development results already show it is likely to fail; it is scored anyway, once, as declared.
+
+**Row 7 V3, scored once at 0470b31 (seeds 25001, 25101, 25201; 2026-12-05): FAILED.** `quality/anomaly-v3-scored.txt`.
+
+| Check | Bar | V3 | Old code, same seeds |
+|---|---|---|---|
+| Clean false flags per 1,000 | at most 2 | 0.20 | 1.39 |
+| Spikes of 8 caught | 90%, and within 2 points of old | **79.8%, failed** | 99.1% |
+| 30% shift flagged within 3 days | 90%, and within 2 points of old | **180 of 400 (45.0%), failed** | 386 of 400 (96.5%) |
+| Spike after a closure | 90%, and within 2 points of old | **87.0%, failed** | 99.0% |
+| Rising season, false flags per 1,000 | at most 2 | 0.25 | 1.85 |
+| Rising season, spikes up / drops down | 90% each | **56.5%, failed** / 96.7% | 87.2% (failed) / 80.1% (failed) |
+
+Cause, read after scoring: measured around the level-adjusted usual, the spread now includes the usual's own error (8 history values and 7 level days), so it is wider and closer to honest. With the limit fixed at 5, a spike of 8 noise widths often stays inside the band. The level factor also absorbs a lasting shift within about four days, so shifts are missed. The old code's spread leaves out the usual's own error, which is why it is narrow enough to catch these.
+
+**Row 7 stops here, as declared: "finds empty days; weak otherwise".** Code reverted to the version before both attempts (5d64209). Two attempts, both failed, both kept in the record.
