@@ -1,0 +1,18 @@
+# Row 7 fix, scored once at d9014fd (2026-12-05)
+## scripts/anomaly_sweep.py 19601
+clean: 363 false flags in 137600 judged days (2.64 per 1,000)
+spikes of 8: 3935 of 4000 (98.4%); spikes of 3: 767 of 4000 (19.2%)
+level shift flagged within 3 days: 369 of 400; flags from 9 weeks after the shift: 139 in 53754 days
+FAIL
+## scripts/anomaly_fix_sweep.py
+closures: spike after a closure caught 394 of 400 (98.5%); empty days flagged 800 of 800
+rising season: 263 false flags in 137600 judged days (1.91 per 1,000)
+   spikes of 8 during the rise: up 1235 of 1954 (63.2%), down 1913 of 2046 (93.5%)
+closures PASS | rising season FAIL
+## Practice year (seen before; published, not a pass): real_score.py dev anomalies
+revenue: flagged 0 of 259 days with sales (0.0%); 6 of 6 empty days
+   caught, ours and the simple rule: {'tripled': '31% / 34%', 'a third': '29% / 38%', 'doubled': '12% / 14%', 'half': '7% / 9%'}
+units: flagged 4 of 259 days with sales (1.5%); 6 of 6 empty days
+   caught, ours and the simple rule: {'tripled': '20% / 7%', 'a third': '19% / 5%', 'doubled': '7% / 3%', 'half': '4% / 2%'}
+orders: flagged 2 of 259 days with sales (0.8%); 6 of 6 empty days
+   caught, ours and the simple rule: {'tripled': '62% / 70%', 'a third': '59% / 63%', 'doubled': '18% / 20%', 'half': '19% / 14%'}

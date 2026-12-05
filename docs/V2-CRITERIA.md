@@ -285,3 +285,20 @@ The Christmas wind-down stays unhandled: it needs the same weeks a year earlier,
 | Uses only the past | the existing test passes; a new break ("empty days enter the history") is caught |
 
 The practice year is rerun and published but is not a pass: it has been seen. Whether the fix helps on real sales stays unproven until other labelled real data exists.
+
+**Row 7 fix, scored once at d9014fd (seeds 19601 to 19820, 2026-12-05): FAILED.** `quality/anomaly-fix-scored.txt`.
+
+| Check | Fix | Code before the fix, same seeds |
+|---|---|---|
+| Clean false flags per 1,000 (bar 2) | **2.64, failed** | not run on these seeds |
+| Spikes of 8 caught (bar 90%) | 98.4% | not run |
+| 30% shift flagged within 3 days (bar 90%) | 369 of 400 (92.3%) | not run |
+| Spike after a closure (bar 90%) | 394 of 400 (98.5%) | 396 of 400 (99.0%) |
+| Rising season, clean false flags (bar 2) | 1.91 | 1.77 |
+| Rising season, spikes up / drops down (bar 90% each) | **63.2%, failed** / 93.5% | 87.9% / 79.2% (also failed) |
+
+Practice year (seen; published, not a pass): cuts to a third are now caught about as often as tripling (orders 59% and 62%, before 44% and 63%), but "same weekday last week" still catches more for revenue and orders.
+
+Cause, read after scoring: the usual now follows the level, but the spread is still measured against the lagging weekday median, so during a rise it stays wide while the usual moves up, and rises fall inside the band. The level factor, a median of 7 noisy days, adds its own noise to the usual, which the spread does not count, so clean series get more false flags. The closures change made no measurable difference on made-up data (98.5% against 99.0%); its effect was only seen on real sales.
+
+No tuning after the score. The fix is reverted on the branch; the code stays as it was before. Any further attempt needs new marks and new unused seeds, and its benefit on real sales stays unproven until a labelled real set exists.
