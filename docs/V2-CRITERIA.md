@@ -255,3 +255,33 @@ Passes when, on the worked example: nothing is listed on the clean records (seed
 ## Tasks 39 and 40, the setup page, committed before any code (2026-12-04)
 
 `correlate setup <folder>` serves a page on this computer only. Passes when: on the worked example's CSV files, with no file or column renamed, the page's own suggestions need no correction to give a study that `correlate check` accepts and whose planted effects come back (13 of 13); with every column and file renamed to meaningless names the column suggestions are the same (they come from types and values, never from words); a wrong choice gives the plain error on the page and keeps what was filled in; an existing study file is never replaced without a tick; a request without the page's own key, or from another site's name, is refused; the page works with no scripts, has a label on every field, and does not run off a phone-width screen.
+
+## Row 7: why three real-sales marks failed, practice year only, then the fix and its marks, committed before any code (2026-12-05)
+
+Measured with `scripts/anomaly_diagnosis.py` on the practice year (lines before 2010-12-01). The held-out year is spent and was not opened; its flagged dates below are from `quality/real-sales-held.txt`, already published.
+
+| Failed mark | Cause found | Evidence |
+|---|---|---|
+| Orders: 2.3% of days flagged (mark 2%) | **Season.** The usual is the median of the same weekday over the 8 weeks before, so it trails a rising season by about 4 weeks and the whole band sits too low in autumn. The yearly Christmas wind-down is not in any 8-week history. **Label definition** too: the mark counts every flag on a day with sales as wrong, with no list of truly wrong days | Practice year, orders against their usual by month: Sep 1.18, Oct 1.29, Nov 1.19 times usual; 64% of days sit above their usual. The held-out flags were 19, 22 and 23 December and four Sundays in June, October and November |
+| Orders: cuts to a third caught less often than "same weekday last week" (56% against 61%) | **Season**, same cause: days already sit above a lagging usual, so a cut lands back inside the band | Practice year, orders cut to a third caught 29% in Sep to Nov against 50% in Feb to Aug; tripled 77% against 57%. Revenue and units show the same pattern |
+| Units: the giant reversed order of 18 January 2011 not flagged | **Empty days widen the band.** An empty open day (a closure) enters the history as an infinitely large deviation, which pushes up the pooled spread for the next 8 weeks. 18 January sits two to three weeks after the Christmas closure. Units are also lumpy (a few wholesale orders a day), so the band is wide to begin with | Practice year, units: a day must reach 5.24 times usual to be flagged when an empty open day is in the last 9 weeks (186 days), 4.06 times when not (73 days); the same pattern in revenue (4.37 against 3.36) and orders (2.95 against 2.64). An extra 80,995-unit order added to each practice day is flagged on 194 of 259 days (75%). Of the four largest judged orders, three were flagged; the 63,974-unit order of 17 March 2010 was not. The comparison is mixed with the season (the closures fall in winter and on bank holidays), so it is a measured association, not a clean proof of cause |
+
+The threshold is not the cause to change: a limit of 3.5 was already tried and gave 14.75 false flags per 1,000 clean made-up days (bar 2).
+
+**Fix, two changes, nothing else.**
+
+1. Empty open days are left out of the history: out of each weekday's median and out of the pooled spread. They are still flagged themselves.
+2. The usual follows the level: each day's usual is multiplied by the median of value over usual on the last 7 judged open days before it (past only).
+
+The Christmas wind-down stays unhandled: it needs the same weeks a year earlier, and this shop gives one year of history.
+
+**Pass marks for the fix (made-up data; no real labelled data on this computer is left for a proof):**
+
+| Check | Passes when |
+|---|---|
+| Existing bars, unused seeds 19601 to 19620 | clean false flags at most 2 per 1,000; spikes of 8 caught at least 90%; a 30% shift flagged within 3 days in at least 90% |
+| Closures, seeds 19701 to 19720: two empty open days planted, then a spike of 8 noise widths 14 to 28 days later, 20 series each | spike caught in at least 90%, and the current code measured on the same series and published |
+| Rising season, seeds 19801 to 19820: clean series rising 30% over 12 weeks, then flat | false flags at most 2 per 1,000; spikes of 8 up and drops of 8 down each caught at least 90% |
+| Uses only the past | the existing test passes; a new break ("empty days enter the history") is caught |
+
+The practice year is rerun and published but is not a pass: it has been seen. Whether the fix helps on real sales stays unproven until other labelled real data exists.

@@ -1,0 +1,39 @@
+
+== revenue: 259 judged open days
+  band: a day must be at least x times usual to be flagged high, median 3.92 ; at most x times usual to be flagged low, median 0.255
+  times usual by month (median of value / usual; 1.00 = on the usual):
+    2010-01: 1.11, 2010-02: 0.93, 2010-03: 1.14, 2010-04: 1.03, 2010-05: 1.01, 2010-06: 0.98, 2010-07: 0.96, 2010-08: 1.10, 2010-09: 1.26, 2010-10: 1.30, 2010-11: 1.20
+  times usual by weekday: 0: 1.16, 1: 1.06, 2: 1.08, 3: 1.04, 4: 1.05, 6: 1.08
+  band high/usual median: empty open day in the last 9 weeks 4.37 (186 days), none 3.36 (73 days)
+  days above their usual: 61%
+  tripled: caught 37%; Sep to Nov 50%; Feb to Aug 31%
+  a third: caught 19%; Sep to Nov 13%; Feb to Aug 22%
+
+== units: 259 judged open days
+  band: a day must be at least x times usual to be flagged high, median 4.76 ; at most x times usual to be flagged low, median 0.210
+  times usual by month (median of value / usual; 1.00 = on the usual):
+    2010-01: 1.14, 2010-02: 0.90, 2010-03: 1.27, 2010-04: 1.12, 2010-05: 1.02, 2010-06: 0.91, 2010-07: 0.91, 2010-08: 1.24, 2010-09: 1.28, 2010-10: 1.23, 2010-11: 1.11
+  times usual by weekday: 0: 1.20, 1: 1.12, 2: 1.13, 3: 1.03, 4: 1.04, 6: 1.09
+  band high/usual median: empty open day in the last 9 weeks 5.24 (186 days), none 4.06 (73 days)
+  days above their usual: 58%
+  tripled: caught 22%; Sep to Nov 27%; Feb to Aug 20%
+  a third: caught 10%; Sep to Nov 8%; Feb to Aug 11%
+  one extra order of 20,000 units added to a day: flagged on 12 of 259 days (5%)
+  one extra order of 40,000 units added to a day: flagged on 61 of 259 days (24%)
+  one extra order of 80,995 units added to a day: flagged on 194 of 259 days (75%)
+  largest single orders in the practice year:
+   2010-08-09 order 518505: 87,167 units; day 100,236 vs usual 15,666, flag above 63,678: flagged
+   2010-09-27 order 524174: 87,167 units; day 125,534 vs usual 14,736, flag above 77,181: flagged
+   2010-02-15 order 497946: 83,774 units; day 96,591 vs usual 9,664, flag above 58,515: flagged
+   2010-03-17 order 501534: 63,974 units; day 78,885 vs usual 17,962, flag above 81,112: not flagged
+   2010-01-21 order 495194: 63,302 units; not judged (first 8 weeks)
+
+== orders: 259 judged open days
+  band: a day must be at least x times usual to be flagged high, median 2.83 ; at most x times usual to be flagged low, median 0.354
+  times usual by month (median of value / usual; 1.00 = on the usual):
+    2010-01: 1.43, 2010-02: 1.19, 2010-03: 1.28, 2010-04: 1.06, 2010-05: 1.00, 2010-06: 1.00, 2010-07: 0.97, 2010-08: 0.97, 2010-09: 1.18, 2010-10: 1.29, 2010-11: 1.19
+  times usual by weekday: 0: 1.09, 1: 1.06, 2: 1.15, 3: 1.07, 4: 1.08, 6: 1.18
+  band high/usual median: empty open day in the last 9 weeks 2.95 (186 days), none 2.64 (73 days)
+  days above their usual: 64%
+  tripled: caught 63%; Sep to Nov 77%; Feb to Aug 57%
+  a third: caught 44%; Sep to Nov 29%; Feb to Aug 50%

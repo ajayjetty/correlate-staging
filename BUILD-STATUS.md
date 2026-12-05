@@ -37,12 +37,32 @@ None is suitable. A fair proof needs daily spend, transactions or metrics with t
 | Default of credit card clients, German credit, lending | One row per customer, not a daily series; no marked wrong days |
 | UCI SECOM, AI4I 2020 | Factory sensor records labelled pass/fail, not daily spend or counts |
 
+## Why the 3 marks failed (2026-12-05, practice year only; full table in docs/V2-CRITERIA.md)
+
+`scripts/anomaly_diagnosis.py`, output in `quality/anomaly-diagnosis-practice.txt`.
+
+| Mark | Cause |
+|---|---|
+| Orders flagged on 2.3% of days | Season: the 8-week usual trails the autumn rise (orders run 1.18 to 1.29 times usual in Sep to Nov). Christmas wind-down not in any 8-week history. The mark also counts every flag as wrong (no list of truly wrong days) |
+| Cuts to a third caught less than "same weekday last week" | Same season lag: cuts caught 29% in Sep to Nov against 50% in Feb to Aug |
+| 18 Jan 2011 giant order missed | Empty days (closures) enter the history as infinite deviations and widen the band for 8 weeks: units must reach 5.24 times usual after a closure against 4.06 without. 18 Jan is 2 to 3 weeks after the Christmas closure. Mixed with season, so an association |
+
+Fix written down with its pass marks, before any code: leave empty open days out of the history; scale the usual by the last 7 open days' level. Christmas stays unhandled. Code not changed yet.
+
+## Numenta Anomaly Benchmark (read only, nothing downloaded)
+
+- Licence: the repository is MIT ("Copyright 2014-2024 Numenta Inc."), commercial use allowed with the notice kept. No separate licence for the data; the MIT grant names "the Software" and does not say it covers the data. Subsets come from third parties (AWS CloudWatch, NYC Taxi and Limousine Commission, Minnesota DOT, Twitter mentions, an unnamed ad exchange) with no terms stated for them.
+- Size: 58 CSV files, 9,583,432 bytes; labels file 15,359 bytes; whole repository about 85.5 MB.
+- Address: `https://github.com/numenta/NAB` (labels at `https://raw.githubusercontent.com/numenta/NAB/master/labels/combined_windows.json`).
+- Fit for this build: poor. Series are minutes or hours long, spanning days to weeks. Only nyc_taxi (30-minute data, about 215 days estimated), ambient_temperature (at least 127 days) and machine_temperature (about 100 days, borderline) are long enough for a daily check after 8 weeks of history, holding between 4 and 7 labelled windows after day 56 in all. Too few to pass or fail a mark.
+
 ## What is next
 
-1. Get labelled real data (needs Ajay's yes for any download, through the controller). Candidates, each public: Numenta Anomaly Benchmark (real series with marked anomaly windows, includes ad spend and click series), Yahoo S5 A1 (real traffic with marked anomalies; needs a Yahoo licence request). Pass marks are written before either is opened.
-2. Or keep the build as it is, with the known issue stated: it finds missing days and little else on uneven sales (KNOWN_ISSUES.md).
+1. Ajay decides whether the two-change fix is built (free, made-up checks only; real-sales benefit stays unproven).
+2. A real proof needs daily spend, sales or counts with the wrong days marked, over a year or more. None is on disk, and Numenta does not provide it.
+3. Or keep the build as it is, with the known issue stated (KNOWN_ISSUES.md).
 
 ## Only Ajay can decide
 
-- Whether to download a labelled data set (which one), or to accept build 7 as "finds empty days; weak otherwise".
+- Build the fix or not; where labelled daily data could come from; or accept build 7 as "finds empty days; weak otherwise".
 - No paid test is needed for this build: it has no model calls.
