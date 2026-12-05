@@ -77,3 +77,24 @@ def test_half_and_double_are_equally_far_away():
     assert flag(up)["score"].iloc[100] == pytest.approx(-flag(down)["score"].iloc[100])
     with pytest.raises(StudyError, match="zero or more"):
         flag(s - 1200)
+
+
+def test_a_closure_does_not_widen_the_band_in_the_weeks_after():
+    rng = np.random.default_rng(3)
+    d = pd.date_range("2025-01-01", periods=200)
+    s = pd.Series(1000 * np.exp(rng.normal(0, 0.2, 200)), index=d)
+    closed = s.copy()
+    closed.iloc[100:111] = 0
+    width = lambda f: (f["high"] / f["usual"]).loc[d[115] : d[165]]  # noqa: E731
+    assert np.median(width(flag(closed)) / width(flag(s))) < 1.3
+    assert flag(closed)["flagged"].loc[d[100] : d[110]].all()
+
+
+def test_the_usual_follows_a_new_level_within_two_weeks():
+    s = series()
+    clean = flag(s)
+    s.iloc[120:] *= 1.3
+    f = flag(s)
+    span = slice(s.index[134], s.index[150])
+    assert (f["usual"].loc[span] / (1.3 * clean["usual"].loc[span])).between(0.85, 1.15).all()
+    assert not f["flagged"].loc[span].any()

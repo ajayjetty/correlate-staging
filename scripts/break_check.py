@@ -111,6 +111,13 @@ BREAKS = [
         "tests/test_anomaly.py::test_an_empty_day_is_flagged_even_when_sales_are_very_uneven",
     ),
     (
+        "empty days enter the history",
+        "anomaly.py",
+        "history = np.where(past > 0, past, np.nan)",
+        "history = past",
+        "tests/test_anomaly.py::test_a_closure_does_not_widen_the_band_in_the_weeks_after",
+    ),
+    (
         "the season sees later purchases",
         "value.py",
         'p = purchases[(purchases["time"] >= year) & (purchases["time"] < end)]',
