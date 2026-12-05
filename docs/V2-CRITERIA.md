@@ -302,3 +302,25 @@ Practice year (seen; published, not a pass): cuts to a third are now caught abou
 Cause, read after scoring: the usual now follows the level, but the spread is still measured against the lagging weekday median, so during a rise it stays wide while the usual moves up, and rises fall inside the band. The level factor, a median of 7 noisy days, adds its own noise to the usual, which the spread does not count, so clean series get more false flags. The closures change made no measurable difference on made-up data (98.5% against 99.0%); its effect was only seen on real sales.
 
 No tuning after the score. The fix is reverted on the branch; the code stays as it was before. Any further attempt needs new marks and new unused seeds, and its benefit on real sales stays unproven until a labelled real set exists.
+
+## Row 7, V3: final declared attempt, committed before any code (2026-12-05)
+
+If this attempt fails, row 7 stops and is recorded as "finds empty days; weak otherwise". No further attempt.
+
+**Method.** The fix above (empty open days left out of the history; the usual is the weekday median times the median of value / weekday median on the last 7 judged days with something recorded), with one change: **the spread is measured around that same level-adjusted usual.** For each judged day, spread = 1.4826 x the median of |log(value / level-adjusted usual)| over the last W judged days with something recorded, all before it. Until M such days exist, the spread is the one used now (each history day against its weekday median), and the level factor is 1 until 7 exist, as before.
+
+**Settings chosen on development seeds only:** W from {28, 56, 84}, M from {14, 28}, with M at most W. Development seeds: 26001 to 26020 (existing bars), 26101 to 26120 (closures), 26201 to 26220 (rising season). Choosing rule, fixed now: among the settings that meet every bar below on the development seeds, take the one with the fewest clean false flags; if none meets every bar, take the one whose worst miss against a bar is smallest, and score it anyway.
+
+**Scored seeds, unused, recorded now:** 25001 to 25020 (existing bars, `scripts/anomaly_sweep.py 25001`), 25101 to 25120 (closures) and 25201 to 25220 (rising season), both through `scripts/anomaly_fix_sweep.py 25101 25201`. Scored once, after the code and settings are committed. No tuning after.
+
+| Check | Passes when (scored seeds) |
+|---|---|
+| Clean false flags | at most 2 per 1,000 judged days |
+| Spikes of 8 caught | at least 90%, and no more than 2 points below the old code on the same seeds |
+| 30% shift flagged within 3 days | at least 90%, and no more than 2 points below the old code |
+| Spike after a closure | at least 90%, and no more than 2 points below the old code |
+| Rising season, clean false flags | at most 2 per 1,000 |
+| Rising season, spikes up and drops down | at least 90% each |
+| Uses only the past; every existing test and break | pass; plus the closure test and break from the first fix |
+
+"The old code" is the code at the branch tip before V3 (5d64209), run on the same scored seeds in the same session; its figures are published beside V3's. Points are percentage points. The practice year is rerun and published, not a pass. The benefit on real sales stays unproven until a labelled real set exists.

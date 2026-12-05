@@ -1,7 +1,10 @@
 """Row 7 fix (2026-12-05): the closures and rising-season checks in docs/V2-CRITERIA.md.
 
-The existing bars run with `scripts/anomaly_sweep.py 19601`. Usage: python scripts/anomaly_fix_sweep.py
+The existing bars run with `scripts/anomaly_sweep.py <first seed>`.
+Usage: python scripts/anomaly_fix_sweep.py [closures first seed, default 19701] [season first seed, default 19801]
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -9,6 +12,8 @@ import pandas as pd
 from correlate.anomaly import flag
 
 DAYS = 400
+CLOSE = int(sys.argv[1]) if len(sys.argv) > 1 else 19701
+SEASON = int(sys.argv[2]) if len(sys.argv) > 2 else 19801
 idx = pd.date_range("2024-01-01", periods=DAYS)
 week = np.asarray(1 + 0.25 * np.sin(2 * np.pi * idx.dayofweek / 7))
 
@@ -19,7 +24,7 @@ def base(rng, level=1.0):
 
 # Closures: two empty open days, then a spike or drop of 8 noise widths 14 to 28 days later.
 hit = n = empty_flagged = 0
-for seed in range(19701, 19721):
+for seed in range(CLOSE, CLOSE + 20):
     rng = np.random.default_rng(seed)
     for _ in range(20):
         v = base(rng)
@@ -36,7 +41,7 @@ closures_ok = hit / n >= 0.9
 
 # Rising season: flat, then up 30% in a straight line over 12 weeks, then flat at the new level.
 judged = false = up_hit = up_n = down_hit = down_n = 0
-for seed in range(19801, 19821):
+for seed in range(SEASON, SEASON + 20):
     rng = np.random.default_rng(seed)
     for _ in range(20):
         t0 = int(rng.integers(70, 220))
