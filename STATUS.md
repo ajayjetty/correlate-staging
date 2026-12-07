@@ -132,7 +132,9 @@ UCI Online Retail II, 2009 to 2011. Details and what was not fresh: end of `docs
 
 **Also done:** task 32 (17 of 17 deliberate breaks caught) and task 37 (tables from a local SQLite database, read-only), 48 (problems in the records listed before results) and 44 (a pack can state the versions it works with). 136 tests.
 
-**Next:** task 39, a local page to set up a study file. Needs an install, so waits for the owner: 36 (Parquet). Rows 7 and 10 need a different real data set before any new attempt counts. Merging `v2` into the hand-test `main` is the owner's.
+**Also done:** tasks 39 and 40, `correlate setup <folder>`: a page on this computer, suggestions from what columns hold, tried in a browser at desktop and phone width.
+
+**Next:** task 41, a guide to exporting from common systems. Needs an install, so waits for the owner: 36 (Parquet). Rows 7 and 10 need a different real data set before any new attempt counts. Merging `v2` into the hand-test `main` is the owner's.
 
 ## Owner list for V1
 

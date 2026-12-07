@@ -49,6 +49,9 @@ def _run_query(q: Query, what: str) -> pd.DataFrame:
 
 
 def _read(path: Path | Query, cols: list[str], what: str) -> pd.DataFrame:
+    twice = sorted({c for c in cols if cols.count(c) > 1})
+    if twice:
+        raise StudyError(f"{what}: column(s) {', '.join(twice)} are named for more than one use. Each use needs its own column")
     try:
         df = _run_query(path, what) if isinstance(path, Query) else pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
     except pd.errors.EmptyDataError as e:

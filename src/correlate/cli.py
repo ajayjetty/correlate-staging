@@ -10,12 +10,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import __version__, audit, causal, example, packs, stats
+from . import __version__, audit, example, packs
 from .config import StudyError, load_study
-from .history import read_tables
-from .panel import build_panel, usable_features
 from .report import check_against_truth, render
-from .run import run
+from .run import describe_cut, run
 
 
 def _folder(path: str | Path) -> Path:
@@ -42,24 +40,25 @@ def cmd_run(a) -> int:
 
 
 def cmd_check(a) -> int:
-    study = load_study(a.study)
-    tables = read_tables(study)
-    panel = build_panel(study, tables, packs.load(study.packs))
-    rows = panel.rows
-    stats.check_enough(rows)
-    names = [f.name for f in usable_features(panel)]
-    for q in study.causes:
-        causal.check_question(q, names)
-    print(f"Study: {study.name}")
-    print(f"Entities: {len(tables.entities)}  Snapshot moments: {len(panel.moments)}  Dropped at the split: {panel.dropped_gap}")
-    for part in ("train", "test"):
-        d = rows[rows["part"] == part]
-        print(
-            f"{part:5s}: {len(d)} rows, {d['entity'].nunique()} entities, outcome rate {d['label'].mean():.2%}, "
-            f"{d['at'].min().date()} to {d['at'].max().date()}"
-        )
-    print(f"Features ({len(panel.features)}): {', '.join(f.name for f in panel.features)}")
+    print("\n".join(describe_cut(load_study(a.study))))
     print("The study file and data are usable.")
+    return 0
+
+
+def cmd_setup(a) -> int:
+    from .setup import server
+
+    folder = Path(a.folder).resolve()
+    if not folder.is_dir():
+        raise StudyError(f"folder not found: {folder}")
+    http, link = server(folder, a.port)
+    print(f"Open this in your browser: {link}\nPress Ctrl-C to stop.", flush=True)
+    try:
+        http.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        http.server_close()
     return 0
 
 
@@ -301,6 +300,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("check", help="read a study file and its data, and show how it will be cut, without any statistics")
     p.add_argument("study")
     p.set_defaults(fn=cmd_check)
+    p = sub.add_parser("setup", help="make a study file on a page in your browser; nothing leaves this computer")
+    p.add_argument("folder", help="folder with your CSV files")
+    p.add_argument("--port", type=int, default=0, help="port to use (default: any free one)")
+    p.set_defaults(fn=cmd_setup)
     p = sub.add_parser("example", help="write the made-up example data and study file only")
     p.add_argument("folder")
     p.add_argument("--customers", type=int, default=3000)

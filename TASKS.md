@@ -48,8 +48,8 @@ The tasks to get to the roadmap in `ROADMAP.md`, grouped by version (see `VERSIO
 - [ ] **36.** Read Parquet. *Proof:* same results as CSV on the example.
 - [x] **37.** Read from a database with a read-only query (SQLite). *Proof:* `tests/test_database.py`.
 - [ ] **38.** Large data: columnar reading and per-moment views without copying. *Proof:* 5 million rows, time and memory measured and published.
-- [ ] **39.** A local page to set up a study file: pick files, columns, dates; see the cut before running. *Proof:* browser test; accessibility check.
-- [ ] **40.** Column suggestions on the setup page from column types only, never from column names' words. *Proof:* test.
+- [x] **39.** A local page to set up a study file: pick files, columns, dates; see the cut before running. *Proof:* `tests/test_setup.py`; tried in a browser, desktop and phone width. The accessibility checker waits for the owner's yes to install one.
+- [x] **40.** Column suggestions on the setup page from column types only, never from column names' words. *Proof:* `tests/test_setup.py::test_suggestions_do_not_depend_on_names`.
 - [ ] **41.** Guide: exporting from common systems (spreadsheets, CRMs, billing) to the shapes Correlate reads. *Proof:* each walk-through runs on made-up files.
 - [ ] **42.** The pack kit: a template repository and a test harness a pack runs against. *Proof:* the kit's own tests.
 - [ ] **43.** The first closed pack, in the private repository. *Proof:* passes the boundary tests.

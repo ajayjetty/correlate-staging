@@ -69,3 +69,25 @@ def run(study: Study, registry: dict[str, Pack] | None = None) -> dict[str, Any]
         "causes": causes,
         "more": more(study, tables, rows, names),
     }
+
+
+def describe_cut(study: Study) -> list[str]:
+    """How the records will be cut, in lines of text, after every check that comes before the statistics."""
+    tables = read_tables(study)
+    panel = build_panel(study, tables, packs.load(study.packs))
+    rows = panel.rows
+    stats.check_enough(rows)
+    names = [f.name for f in usable_features(panel)]
+    for q in study.causes:
+        causal.check_question(q, names)
+    out = [
+        f"Study: {study.name}",
+        f"Entities: {len(tables.entities)}  Snapshot moments: {len(panel.moments)}  Dropped at the split: {panel.dropped_gap}",
+    ]
+    for part in ("train", "test"):
+        d = rows[rows["part"] == part]
+        out.append(
+            f"{part:5s}: {len(d)} rows, {d['entity'].nunique()} entities, outcome rate {d['label'].mean():.2%}, "
+            f"{d['at'].min().date()} to {d['at'].max().date()}"
+        )
+    return [*out, f"Features ({len(panel.features)}): {', '.join(f.name for f in panel.features)}"]

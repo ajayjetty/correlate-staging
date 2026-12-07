@@ -47,7 +47,7 @@ Open `correlate-demo/report.html` in a browser. A copy of one run is kept in [do
 ## Run it on your records
 
 1. Export your records as CSV files: one row per customer (or account, or patient: whatever the outcome is about), plus any of: a table of dated events, a table of invoices with due and paid dates, and a table of dated outcomes.
-2. Write a study file. Start from the one `correlate example my-folder` writes, and read [docs/STUDY-FILE.md](docs/STUDY-FILE.md).
+2. Make a study file: `correlate setup my-folder` opens a page on this computer that suggests the columns and shows how the records will be cut. Or write one by hand: start from the one `correlate example my-folder` writes, and read [docs/STUDY-FILE.md](docs/STUDY-FILE.md).
 3. Check how your records will be cut, with no statistics yet:
 
 ```bash
