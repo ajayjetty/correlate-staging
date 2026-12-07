@@ -2,6 +2,27 @@
 
 All notable changes. Dates are when a version was tagged in the private repository. Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased]: branch `v2`
+
+Not merged into `main`, which stays the hand-test build. Rollback target: `main` at e204e70.
+
+### Added
+- Report: records to check first; how long until the outcome; what comes with a sooner outcome; rising or falling activity; links with the calendar month held fixed; for cause questions a doubly robust estimate and the effect by amount; a table of how each tool did on real data.
+- Commands: `why-moved` (with `--order`), `anomalies`, `test-result`, `promotion`, `value` (with `--season`), `compare-cut`, `setup` (a page on this computer to make a study file).
+- Tables can come from a local SQLite database, read-only.
+- A `readings` table for sensors and scores; `entity.tenure: false`.
+- A pack may state the Correlate versions it works with.
+- Library only: random-intercept model, hazard model, group differences (its check failed).
+
+### Changed
+- `why-moved` weights each part by the average of the two periods; rows of one order are drawn together.
+- `anomalies` compares days as ratios, skips weekdays that are usually closed, and always flags an empty open day.
+- The worked example records activity in a customer's leaving month (a future leak off the 30-day grid).
+- A column named for two uses is refused in plain words instead of crashing.
+
+### Proven
+Real data and made-up results are in `METRICS.md`. Two of the five separate tools failed marks on real data.
+
 ## [Unreleased]: 0.1.0
 
 To be tagged when V1 passes its gate (see `VERSIONS.md`). Rollback target: none, this is the first release.

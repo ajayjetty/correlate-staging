@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 2026-12-04. Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
+Updated: 2026-12-06. Measured results: [METRICS.md](METRICS.md). Tests: 141 pass, 17 of 17 breaks caught (`sh scripts/check.sh`). Private staging repository: `ajayjetty/correlate-staging`. Nothing is published.
 
 ## Progress by version
 

@@ -9,7 +9,7 @@ Correlate reads a business's records over time (customers, events, invoices) and
 
 It runs on your own machine. It calls no model and no outside service. MIT licensed.
 
-> Status: private staging. V1 is built and waits for the owner's hand test. See [STATUS.md](STATUS.md).
+> Status: private staging. V1 is built and waits for the owner's hand test; later work is on branch `v2`. See [STATUS.md](STATUS.md), measured results in [METRICS.md](METRICS.md), changes in [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start
 
@@ -77,6 +77,18 @@ Open `correlate-demo/report.html` in a browser. A copy of one run is kept in [do
 | A bad study file or bad data is refused in plain words | `tests/test_config.py`, `tests/test_history.py`, `tests/test_cli.py` |
 
 What is **not** proven yet is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Above all: the main study has only been proven on made-up data. The separate tools have been scored on real data, and two of the five failed marks: see the last table of any report.
+
+## Tests
+
+```bash
+sh scripts/check.sh
+```
+
+Lint, format, unused code, every test and the deliberate-break check, on one core, in about a minute. On 2026-12-06: 141 tests pass and 17 of 17 breaks are caught.
+
+## What it does not do
+
+It does not prove causes, only tests them under the assumptions you write. It has not been proven on real records for its main study; two of its separate tools failed marks on real shop sales (see [METRICS.md](METRICS.md)). It does not call a model, read the web or send anything. The full list is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [docs/LIMITS.md](docs/LIMITS.md).
 
 ## How to read a report
 
